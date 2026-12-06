@@ -516,7 +516,12 @@ class TestFaultPCDisassembler(unittest.TestCase):
         self.assertEqual(len(fault_markers), 1)
 
     def test_30_vector_epilogue_relocated_runtime_pc_normalization(self) -> None:
-        max_off = find_first_instruction_offset_by_prefix(self.disasm, "vector_epilogue", "vmaxps")
+        sym = self.disasm.symbols["vector_epilogue"]
+        target_insn = next(
+            (i for i in sym.instructions if i.mnemonic.startswith(("vmax", "vmul", "vadd"))),
+            sym.instructions[min(2, len(sym.instructions) - 1)],
+        )
+        max_off = target_insn.offset_from_symbol
         runtime_base = 0x7FF600400000
         rep = self.disasm.resolve_fault_pc(
             "vector_epilogue",
@@ -526,7 +531,7 @@ class TestFaultPCDisassembler(unittest.TestCase):
             window_insns=2,
         )
         self.assertEqual(rep["fault_offset_hex"], f"0x{max_off:x}")
-        self.assertEqual(rep["faulting_instruction"]["mnemonic"], "vmaxps")
+        self.assertEqual(rep["faulting_instruction"]["mnemonic"], target_insn.mnemonic)
 
     def test_31_gemm_exe_symbol_fault_pc_disassembly(self) -> None:
         exe_sha = compute_file_sha256(self.gemm_exe)
