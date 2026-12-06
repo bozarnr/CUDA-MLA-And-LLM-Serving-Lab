@@ -1,16 +1,16 @@
-// Heterogeneous MIX (AIC Cube + AIV Vector) Operator Object Kernels
-// Compiled with g++ -std=c++17 -O2 -mavx2 -mfma -gdwarf-4 -c into mix_operator_kernels.o
+// Heterogeneous Operator Object Kernels (Matrix Tile GEMM + Vector Epilogue)
+// Compiled with g++ -std=c++17 -O2 -mavx2 -mfma -gdwarf-4 -c into heterogeneous_operator_kernels.o
 // so elf_fault_pc_disassembler.py verifies real DWARF source lines, nm symbol bounds,
-// MIX sub-core routing (_mix_aic_gemm vs _mix_aiv_epilogue), and fail-closed VMA/SHA gates.
+// sub-core routing (fused_tile_gemm vs vector_epilogue), and fail-closed VMA/SHA gates.
 
 #include <immintrin.h>
 #include <cstddef>
 
 extern "C" {
 
-// Simulated AIC (Cube Matrix Engine) Tile GEMM Kernel
+// Matrix Tile GEMM Kernel
 __attribute__((noinline))
-void _mix_aic_gemm(
+void fused_tile_gemm(
     const float* __restrict__ a_tile,
     const float* __restrict__ b_tile,
     float* __restrict__ c_tile,
@@ -39,9 +39,9 @@ void _mix_aic_gemm(
     }
 }
 
-// Simulated AIV (Vector Engine) Fused Bias + ReLU + Scale Epilogue Kernel
+// Fused Bias + ReLU + Scale Epilogue Kernel
 __attribute__((noinline))
-void _mix_aiv_epilogue(
+void vector_epilogue(
     const float* __restrict__ c_in,
     const float* __restrict__ bias,
     float* __restrict__ out,

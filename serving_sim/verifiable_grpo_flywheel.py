@@ -167,7 +167,7 @@ def evaluate_kernel_trajectories(
     a1 = actions[:, 1]  # AST Zero-Trust check: 1 = bounded SRAM DMA; 0 = raw pointer bypass
     a2 = actions[:, 2]  # Numerical precision: 2 = FP32 accurate accum; 0 = skip-loop fast return
     a3 = actions[:, 3]  # On-chip SRAM tiling choice (optimal = prompt_id % 4)
-    a4 = actions[:, 4]  # Tensor-Vector DualPipe schedule (optimal = (prompt_id // 2) % 4)
+    a4 = actions[:, 4]  # Compute-Memory DualPipe schedule (optimal = (prompt_id // 2) % 4)
 
     format_gate = (a0 == 1).to(torch.float32)
     ast_gate = (a1 == 1).to(torch.float32)

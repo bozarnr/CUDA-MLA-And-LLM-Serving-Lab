@@ -17,7 +17,7 @@ from cuda_native_kernels.elf_fault_pc_disassembler import (
     ArtifactIntegrityError,
     BinaryFaultDisassembler,
     FaultPCBoundsError,
-    MixCoreMismatchError,
+    SubCoreMismatchError,
     UnalignedFaultPCError,
     build_binutils_env,
     compute_file_sha256,
@@ -29,6 +29,7 @@ from cuda_native_kernels.elf_fault_pc_disassembler import (
 MODULE_DIR = Path(__file__).resolve().parent
 CPP_DIR = MODULE_DIR / "native_cpp_suite"
 BUILD_DIR = CPP_DIR / "build"
+EXE_EXT = ".exe" if os.name == "nt" else ""
 
 
 # ============================================================================
@@ -38,15 +39,15 @@ BUILD_DIR = CPP_DIR / "build"
 def slice_intel_asm_functions(asm_text: str) -> Dict[str, List[str]]:
     """
     Slices GCC `-S -masm=intel` output into per-function line lists keyed by symbol name.
-    Handles both quoted (`"func_name":` / `.seh_proc "func_name"`) and unquoted labels.
+    Handles both Windows SEH (`.seh_proc`/`.seh_endproc`) and Linux ELF CFI (`.cfi_startproc`/`.cfi_endproc`).
     """
     functions: Dict[str, List[str]] = {}
     cur_fn: Optional[str] = None
     cur_lines: List[str] = []
 
     seh_proc_re = re.compile(r'^\s*\.seh_proc\s+"?([^"\s]+)"?\s*$')
-    label_re = re.compile(r'^"?([A-Za-z_][A-Za-z0-9_.]*)"?:\s*(?:#.*)?$')
-    seh_end_re = re.compile(r"^\s*\.seh_endproc\b")
+    label_re = re.compile(r'^"?([A-Za-z_][A-Za-z0-9_.$]*)"?:\s*(?:#.*)?$')
+    end_re = re.compile(r"^\s*\.(?:seh_endproc|cfi_endproc)\b")
 
     for line in asm_text.splitlines():
         m_proc = seh_proc_re.match(line)
@@ -65,7 +66,7 @@ def slice_intel_asm_functions(asm_text: str) -> Dict[str, List[str]]:
 
         if cur_fn is not None:
             cur_lines.append(line)
-            if seh_end_re.match(line):
+            if end_re.match(line):
                 functions[cur_fn] = cur_lines
                 cur_fn = None
                 cur_lines = []
@@ -283,19 +284,20 @@ def compile_native_cpp_suite() -> Dict[str, Path]:
     gpp = resolve_tool_executable("g++")
 
     artifacts: Dict[str, Path] = {
-        "gemm_exe": BUILD_DIR / "gemm_4stage_bench.exe",
+        "gemm_exe": BUILD_DIR / f"gemm_4stage_bench{EXE_EXT}",
         "gemm_asm": BUILD_DIR / "gemm_4stage_bench.s",
-        "spill_exe": BUILD_DIR / "register_spill_bench.exe",
+        "spill_exe": BUILD_DIR / f"register_spill_bench{EXE_EXT}",
         "spill_asm": BUILD_DIR / "register_spill_bench.s",
-        "spsc_exe": BUILD_DIR / "lockfree_spsc_and_pool_bench.exe",
+        "spsc_exe": BUILD_DIR / f"lockfree_spsc_and_pool_bench{EXE_EXT}",
         "spsc_asm": BUILD_DIR / "lockfree_spsc_and_pool_bench.s",
-        "mix_obj": BUILD_DIR / "mix_operator_kernels.o",
+        "hetero_obj": BUILD_DIR / "heterogeneous_operator_kernels.o",
     }
 
     debug_map = f"-fdebug-prefix-map={CPP_DIR.as_posix()}=native_cpp_suite"
     debug_map_win = f"-fdebug-prefix-map={str(CPP_DIR)}=native_cpp_suite"
+    pthread_flags = ["-pthread"] if os.name != "nt" else []
 
-    # 1. 4-Stage GEMM (.exe with DWARF-4 debug symbols + .s Intel assembly)
+    # 1. 4-Stage GEMM (binary with DWARF-4 debug symbols + .s Intel assembly)
     _run_checked(
         [gpp, "-std=c++17", "-O3", "-mavx2", "-mfma", "-gdwarf-4", debug_map, debug_map_win, "gemm_4stage_bench.cpp", "-o", str(artifacts["gemm_exe"])],
         env=env, cwd=CPP_DIR,
@@ -305,7 +307,7 @@ def compile_native_cpp_suite() -> Dict[str, Path]:
         env=env, cwd=CPP_DIR,
     )
 
-    # 2. Register Spill Benchmark (.exe + .s Intel assembly)
+    # 2. Register Spill Benchmark (binary + .s Intel assembly)
     _run_checked(
         [gpp, "-std=c++17", "-O3", "-mavx2", "-mfma", "register_spill_bench.cpp", "-o", str(artifacts["spill_exe"])],
         env=env, cwd=CPP_DIR,
@@ -315,9 +317,9 @@ def compile_native_cpp_suite() -> Dict[str, Path]:
         env=env, cwd=CPP_DIR,
     )
 
-    # 3. Lock-Free SPSC & Memory Pool Benchmark (.exe + .s Intel assembly)
+    # 3. Lock-Free SPSC & Memory Pool Benchmark (binary + .s Intel assembly)
     _run_checked(
-        [gpp, "-std=c++17", "-O3", "-mavx2", "lockfree_spsc_and_pool_bench.cpp", "-o", str(artifacts["spsc_exe"])],
+        [gpp, "-std=c++17", "-O3", "-mavx2", *pthread_flags, "lockfree_spsc_and_pool_bench.cpp", "-o", str(artifacts["spsc_exe"])],
         env=env, cwd=CPP_DIR,
     )
     _run_checked(
@@ -325,9 +327,9 @@ def compile_native_cpp_suite() -> Dict[str, Path]:
         env=env, cwd=CPP_DIR,
     )
 
-    # 4. MIX Operator Object File (_mix_aic_gemm + _mix_aiv_epilogue with DWARF-4 debug info)
+    # 4. Heterogeneous Operator Object File (fused_tile_gemm + vector_epilogue with DWARF-4 debug info)
     _run_checked(
-        [gpp, "-std=c++17", "-O2", "-mavx2", "-mfma", "-gdwarf-4", debug_map, debug_map_win, "-c", "mix_operator_kernels.cpp", "-o", str(artifacts["mix_obj"])],
+        [gpp, "-std=c++17", "-O2", "-mavx2", "-mfma", "-gdwarf-4", debug_map, debug_map_win, "-c", "heterogeneous_operator_kernels.cpp", "-o", str(artifacts["hetero_obj"])],
         env=env, cwd=CPP_DIR,
     )
 
@@ -337,27 +339,27 @@ def compile_native_cpp_suite() -> Dict[str, Path]:
 def run_fault_pc_verification_suite(artifacts: Dict[str, Path]) -> Dict[str, Any]:
     """
     Executes real Fault-PC triage scenarios + fail-closed adversarial checks on
-    `mix_operator_kernels.o` and `gemm_4stage_bench.exe`.
+    `heterogeneous_operator_kernels.o` and `gemm_4stage_bench`.
     """
-    mix_sha = compute_file_sha256(artifacts["mix_obj"])
-    mix_disasm = BinaryFaultDisassembler(artifacts["mix_obj"], expected_sha256=mix_sha)
+    hetero_sha = compute_file_sha256(artifacts["hetero_obj"])
+    hetero_disasm = BinaryFaultDisassembler(artifacts["hetero_obj"], expected_sha256=hetero_sha)
 
-    aic_fma_off = find_first_instruction_offset_by_prefix(mix_disasm, "_mix_aic_gemm", "vfmadd")
-    aic_report = mix_disasm.resolve_fault_pc(
-        symbol_name="_mix_aic_gemm",
-        fault_offset=aic_fma_off,
-        core_type="AIC",
+    tile_fma_off = find_first_instruction_offset_by_prefix(hetero_disasm, "fused_tile_gemm", "vfmadd")
+    tile_report = hetero_disasm.resolve_fault_pc(
+        symbol_name="fused_tile_gemm",
+        fault_offset=tile_fma_off,
+        core_type="TILE",
         window_insns=3,
     )
 
-    aiv_max_off = find_first_instruction_offset_by_prefix(mix_disasm, "_mix_aiv_epilogue", "vmaxps")
+    vec_max_off = find_first_instruction_offset_by_prefix(hetero_disasm, "vector_epilogue", "vmaxps")
     # Demonstrate relocated runtime Fault PC normalization (e.g. device HBM base 0x1240c0800000)
     simulated_runtime_base = 0x1240C0800000
-    aiv_report = mix_disasm.resolve_fault_pc(
-        symbol_name="_mix_aiv_epilogue",
-        raw_fault_pc=simulated_runtime_base + aiv_max_off,
+    vec_report = hetero_disasm.resolve_fault_pc(
+        symbol_name="vector_epilogue",
+        raw_fault_pc=simulated_runtime_base + vec_max_off,
         runtime_symbol_base=simulated_runtime_base,
-        core_type="AIV",
+        core_type="VEC",
         window_insns=3,
     )
 
@@ -377,35 +379,35 @@ def run_fault_pc_verification_suite(artifacts: Dict[str, Path]) -> Dict[str, Any
 
     # Gate 1: SHA-256 mismatch
     try:
-        _ = BinaryFaultDisassembler(artifacts["mix_obj"], expected_sha256="0" * 64)
+        _ = BinaryFaultDisassembler(artifacts["hetero_obj"], expected_sha256="0" * 64)
         fail_closed_checks["sha256_mismatch_rejected"] = False
     except ArtifactIntegrityError:
         fail_closed_checks["sha256_mismatch_rejected"] = True
 
     # Gate 2: Out-of-symbol VMA offset
     try:
-        _ = mix_disasm.resolve_fault_pc("_mix_aic_gemm", fault_offset=0xFFFFFF)
+        _ = hetero_disasm.resolve_fault_pc("fused_tile_gemm", fault_offset=0xFFFFFF)
         fail_closed_checks["out_of_bounds_vma_rejected"] = False
     except FaultPCBoundsError:
         fail_closed_checks["out_of_bounds_vma_rejected"] = True
 
-    # Gate 3: MIX Sub-Core mismatch (AIC fault routed to _mix_aiv_epilogue)
+    # Gate 3: Sub-Core mismatch (TILE fault routed to vector_epilogue)
     try:
-        _ = mix_disasm.resolve_fault_pc("_mix_aiv_epilogue", fault_offset=0, core_type="AIC")
-        fail_closed_checks["mix_subcore_mismatch_rejected"] = False
-    except MixCoreMismatchError:
-        fail_closed_checks["mix_subcore_mismatch_rejected"] = True
+        _ = hetero_disasm.resolve_fault_pc("vector_epilogue", fault_offset=0, core_type="TILE")
+        fail_closed_checks["subcore_mismatch_rejected"] = False
+    except SubCoreMismatchError:
+        fail_closed_checks["subcore_mismatch_rejected"] = True
 
     # Gate 4: Mid-instruction unaligned PC (1 byte into multi-byte AVX2 vfmadd instruction)
     try:
-        _ = mix_disasm.resolve_fault_pc("_mix_aic_gemm", fault_offset=aic_fma_off + 1, core_type="AIC")
+        _ = hetero_disasm.resolve_fault_pc("fused_tile_gemm", fault_offset=tile_fma_off + 1, core_type="TILE")
         fail_closed_checks["mid_instruction_unaligned_pc_rejected"] = False
     except UnalignedFaultPCError:
         fail_closed_checks["mid_instruction_unaligned_pc_rejected"] = True
 
     return {
-        "mix_aic_cube_triage": aic_report,
-        "mix_aiv_vector_relocated_triage": aiv_report,
+        "tile_gemm_triage": tile_report,
+        "vector_epilogue_relocated_triage": vec_report,
         "gemm_stage4_exe_triage": gemm_report,
         "fail_closed_gates": fail_closed_checks,
     }
@@ -432,7 +434,7 @@ def run_all_native_benchmarks(output_json_path: Optional[Path] = None) -> Dict[s
     spsc_pool_bench = json.loads(_run_checked([str(artifacts["spsc_exe"])], env=env))
     spsc_asm_analysis = analyze_spsc_assembly(artifacts["spsc_asm"].read_text(encoding="utf-8"))
 
-    print("[Native] Running Binary Fault-PC Disassembler & MIX AIC/AIV Triage Verification...")
+    print("[Native] Running Binary Fault-PC Disassembler & Sub-Core Triage Verification...")
     fault_pc_suite = run_fault_pc_verification_suite(artifacts)
 
     elapsed_s = round(time.perf_counter() - t0, 3)
@@ -460,7 +462,8 @@ def run_all_native_benchmarks(output_json_path: Optional[Path] = None) -> Dict[s
 
     if output_json_path is not None:
         output_json_path.parent.mkdir(parents=True, exist_ok=True)
-        output_json_path.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+        with output_json_path.open("w", encoding="utf-8", newline="\n") as f:
+            f.write(json.dumps(payload, indent=2) + "\n")
         print(f"[Native] Saved native benchmark & assembly results -> {output_json_path} ({elapsed_s}s)")
 
     return payload

@@ -1,10 +1,10 @@
 """
 elf-fault-disassembler — ELF / COFF-PE Binary Fault-PC Disassembler & Heterogeneous Sub-Core Triage Engine.
 Implements deterministic kernel Fault-PC disassembly and sub-core triage on real compiled
-binaries and relocatable object files (`gemm_4stage_bench.exe`, `mix_operator_kernels.o`):
+binaries and relocatable object files (`gemm_4stage_bench`, `heterogeneous_operator_kernels.o`):
   1. Artifact SHA-256 verification (fail-closed on mismatch or missing file)
-  2. Symbol table extraction via `nm.exe -n` cross-verified with `objdump.exe -d -l -M intel`
-  3. MIX operator sub-core routing validation (`AIC` Cube `_mix_aic_*` vs `AIV` Vector `_mix_aiv_*`)
+  2. Symbol table extraction via `nm -n` cross-verified with `objdump -d -l -M intel`
+  3. Heterogeneous sub-core routing validation (`TILE` matrix `fused_tile_gemm` vs `VEC` epilogue `vector_epilogue`)
   4. Fault PC normalization (`PC = symbol_vma + offset` or runtime base relocation)
   5. Fail-closed VMA bounds & instruction-boundary alignment checks
   6. Exact source-correlated instruction window extraction around the fault PC
@@ -70,8 +70,8 @@ class ArtifactIntegrityError(FaultDisassemblerError):
     """Raised when binary is missing, empty, or fails SHA-256 digest verification."""
 
 
-class MixCoreMismatchError(FaultDisassemblerError):
-    """Raised when MIX core_type (AIC/AIV) conflicts with target sub-core symbol."""
+class SubCoreMismatchError(FaultDisassemblerError):
+    """Raised when sub-core type (TILE/VEC) conflicts with target kernel symbol."""
 
 
 class SymbolResolutionError(FaultDisassemblerError):
@@ -313,24 +313,24 @@ class BinaryFaultDisassembler:
         return sorted(self.symbols.keys())
 
     @staticmethod
-    def _validate_mix_core_affinity(symbol_name: str, core_type: Optional[str]) -> None:
+    def _validate_subcore_affinity(symbol_name: str, core_type: Optional[str]) -> None:
         if core_type is None:
             return
         norm_core = core_type.strip().upper()
-        if norm_core not in ("AIC", "AIV"):
-            raise MixCoreMismatchError(
-                f"FAIL_CLOSED_INVALID_CORE_TYPE: Unsupported MIX core_type '{core_type}' (expected AIC or AIV)"
+        if norm_core not in ("TILE", "VEC"):
+            raise SubCoreMismatchError(
+                f"FAIL_CLOSED_INVALID_CORE_TYPE: Unsupported sub-core type '{core_type}' (expected TILE or VEC)"
             )
         lower_sym = symbol_name.lower()
-        if norm_core == "AIC" and "_aiv_" in lower_sym:
-            raise MixCoreMismatchError(
-                f"FAIL_CLOSED_MIX_CORE_MISMATCH: Fault reported on AIC (Cube) sub-core "
-                f"cannot resolve against AIV (Vector) symbol '{symbol_name}'"
+        if norm_core == "TILE" and ("epilogue" in lower_sym or "_vec_" in lower_sym):
+            raise SubCoreMismatchError(
+                f"FAIL_CLOSED_SUBCORE_MISMATCH: Fault reported on TILE (matrix) sub-core "
+                f"cannot resolve against VEC (epilogue) symbol '{symbol_name}'"
             )
-        if norm_core == "AIV" and "_aic_" in lower_sym:
-            raise MixCoreMismatchError(
-                f"FAIL_CLOSED_MIX_CORE_MISMATCH: Fault reported on AIV (Vector) sub-core "
-                f"cannot resolve against AIC (Cube) symbol '{symbol_name}'"
+        if norm_core == "VEC" and ("gemm" in lower_sym or "_tile_" in lower_sym):
+            raise SubCoreMismatchError(
+                f"FAIL_CLOSED_SUBCORE_MISMATCH: Fault reported on VEC (epilogue) sub-core "
+                f"cannot resolve against TILE (matrix) symbol '{symbol_name}'"
             )
 
     def resolve_fault_pc(
@@ -348,9 +348,9 @@ class BinaryFaultDisassembler:
           - symbol-relative offset: `normalized_pc = symbol.start_vma + fault_offset`
           - relocated runtime PC:   `normalized_pc = symbol.start_vma + (raw_fault_pc - runtime_symbol_base)`
           - static absolute VMA:    `normalized_pc = raw_fault_pc`
-        Fails closed on MIX sub-core mismatch, missing symbol, out-of-bounds VMA, or mid-instruction PC!
+        Fails closed on sub-core mismatch, missing symbol, out-of-bounds VMA, or mid-instruction PC!
         """
-        self._validate_mix_core_affinity(symbol_name, core_type)
+        self._validate_subcore_affinity(symbol_name, core_type)
 
         if symbol_name not in self.symbols:
             raise SymbolResolutionError(

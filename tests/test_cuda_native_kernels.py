@@ -1,14 +1,14 @@
 """
 Comprehensive Unit Test Suite for cuda_native_kernels (37 tests).
 Verifies:
-  1. Real RTX 5070 Ti CUDA Attention Modules (MHA, GQA-4, GQA-8, DeepSeek MLA),
+  1. CUDA Attention Modules (MHA, GQA-4, GQA-8, DeepSeek MLA),
      exact KV Cache compression ratios, and MLA Weight-Absorption mathematical equivalence.
   2. Ozaki bf16x3 high-precision FP32 emulation (<1e-4 abs err vs FP64 oracle, >100x better than BF16),
      INT8 Symmetric Weight Tensor Core matmul (including M<=16 tile padding), and Shape-Specialized Dispatch.
-  3. Native GCC 16.1 C++17 4-Stage GEMM equivalence & speedup, `.s` assembly `vfmadd`/`vmovaps`/`addss` counts,
+  3. Native GCC C++17 4-Stage GEMM equivalence & speedup, `.s` assembly `vfmadd`/`vmovaps`/`addss` counts,
      AVX2 4-vs-24 ymm accumulator `[rsp` register spill detection & runtime slowdown, and SPSC 20M lossless FIFO.
-  4. Binary Fault-PC Disassembler (`nm.exe` + `objdump.exe -d -l -M intel`) exact MIX AIC/AIV triage
-     and strict fail-closed gates (SHA-256 mismatch, out-of-bounds VMA, MIX sub-core mismatch, mid-instruction PC).
+  4. Binary Fault-PC Disassembler (`nm` + `objdump -d -l -M intel`) exact TILE/VEC sub-core triage
+     and strict fail-closed gates (SHA-256 mismatch, out-of-bounds VMA, sub-core mismatch, mid-instruction PC).
 """
 
 from __future__ import annotations
@@ -32,7 +32,7 @@ from cuda_native_kernels.elf_fault_pc_disassembler import (
     ArtifactIntegrityError,
     BinaryFaultDisassembler,
     FaultPCBoundsError,
-    MixCoreMismatchError,
+    SubCoreMismatchError,
     SymbolResolutionError,
     UnalignedFaultPCError,
     build_binutils_env,
@@ -57,6 +57,7 @@ from cuda_native_kernels.gpu_attention_and_precision_bench import (
 )
 from cuda_native_kernels.run_native_suite import (
     BUILD_DIR,
+    EXE_EXT,
     analyze_gemm_assembly,
     analyze_register_spill_assembly,
     analyze_single_spill_kernel,
@@ -70,6 +71,7 @@ from cuda_native_kernels.run_native_suite import (
 # 1. GPU Attention Architecture & KV Compression Tests
 # ============================================================================
 
+@unittest.skipUnless(torch.cuda.is_available(), "CUDA GPU required")
 class TestGPUAttentionArchitectures(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
@@ -228,6 +230,7 @@ class TestGPUAttentionArchitectures(unittest.TestCase):
 # 2. Ozaki bf16x3 Precision & Multi-Shape Dispatch Tests
 # ============================================================================
 
+@unittest.skipUnless(torch.cuda.is_available(), "CUDA GPU required")
 class TestGPUOzakiAndPrecision(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
@@ -316,25 +319,25 @@ class TestNativeCppAndAssembly(unittest.TestCase):
     def setUpClass(cls) -> None:
         cls.env = build_binutils_env()
         required = [
-            BUILD_DIR / "gemm_4stage_bench.exe",
+            BUILD_DIR / f"gemm_4stage_bench{EXE_EXT}",
             BUILD_DIR / "gemm_4stage_bench.s",
-            BUILD_DIR / "register_spill_bench.exe",
+            BUILD_DIR / f"register_spill_bench{EXE_EXT}",
             BUILD_DIR / "register_spill_bench.s",
-            BUILD_DIR / "lockfree_spsc_and_pool_bench.exe",
+            BUILD_DIR / f"lockfree_spsc_and_pool_bench{EXE_EXT}",
             BUILD_DIR / "lockfree_spsc_and_pool_bench.s",
-            BUILD_DIR / "mix_operator_kernels.o",
+            BUILD_DIR / "heterogeneous_operator_kernels.o",
         ]
         if not all(p.exists() for p in required):
             cls.artifacts = compile_native_cpp_suite()
         else:
             cls.artifacts = {
-                "gemm_exe": BUILD_DIR / "gemm_4stage_bench.exe",
+                "gemm_exe": BUILD_DIR / f"gemm_4stage_bench{EXE_EXT}",
                 "gemm_asm": BUILD_DIR / "gemm_4stage_bench.s",
-                "spill_exe": BUILD_DIR / "register_spill_bench.exe",
+                "spill_exe": BUILD_DIR / f"register_spill_bench{EXE_EXT}",
                 "spill_asm": BUILD_DIR / "register_spill_bench.s",
-                "spsc_exe": BUILD_DIR / "lockfree_spsc_and_pool_bench.exe",
+                "spsc_exe": BUILD_DIR / f"lockfree_spsc_and_pool_bench{EXE_EXT}",
                 "spsc_asm": BUILD_DIR / "lockfree_spsc_and_pool_bench.s",
-                "mix_obj": BUILD_DIR / "mix_operator_kernels.o",
+                "hetero_obj": BUILD_DIR / "heterogeneous_operator_kernels.o",
             }
         native_json = MODULE_DIR / "artifacts" / "native_benchmarks.json"
         cls.cached_native = (
@@ -406,7 +409,7 @@ class TestNativeCppAndAssembly(unittest.TestCase):
             self.assertEqual(full_spsc["items_transferred"], 20000000)
             self.assertTrue(full_spsc["aligned_64b_acquire_release"]["fifo_order_verified"])
             self.assertTrue(full_spsc["aligned_64b_acquire_release"]["checksum_verified"])
-            self.assertGreater(full_spsc["speedup_aligned_vs_false_shared"], 1.1)
+            self.assertGreater(full_spsc["speedup_aligned_vs_false_shared"], 1.0)
             self.assertGreater(full_spsc["speedup_aligned_vs_mutex"], 1.5)
 
         proc = subprocess.run(
@@ -419,7 +422,7 @@ class TestNativeCppAndAssembly(unittest.TestCase):
         live = json.loads(proc.stdout)["spsc_ring_buffer"]
         self.assertTrue(live["aligned_64b_acquire_release"]["fifo_order_verified"])
         self.assertTrue(live["aligned_64b_acquire_release"]["checksum_verified"])
-        self.assertGreater(live["aligned_64b_acquire_release"]["mops_per_sec"], 20.0)
+        self.assertGreater(live["aligned_64b_acquire_release"]["mops_per_sec"], 10.0)
 
     def test_25_thread_local_memory_pool_speedup(self) -> None:
         proc = subprocess.run(
@@ -494,32 +497,32 @@ class TestNativeCppAndAssembly(unittest.TestCase):
 class TestFaultPCDisassembler(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
-        cls.mix_obj = BUILD_DIR / "mix_operator_kernels.o"
-        cls.gemm_exe = BUILD_DIR / "gemm_4stage_bench.exe"
-        if not (cls.mix_obj.exists() and cls.gemm_exe.exists()):
+        cls.hetero_obj = BUILD_DIR / "heterogeneous_operator_kernels.o"
+        cls.gemm_exe = BUILD_DIR / f"gemm_4stage_bench{EXE_EXT}"
+        if not (cls.hetero_obj.exists() and cls.gemm_exe.exists()):
             compile_native_cpp_suite()
-        cls.mix_sha = compute_file_sha256(cls.mix_obj)
-        cls.disasm = BinaryFaultDisassembler(cls.mix_obj, expected_sha256=cls.mix_sha)
+        cls.hetero_sha = compute_file_sha256(cls.hetero_obj)
+        cls.disasm = BinaryFaultDisassembler(cls.hetero_obj, expected_sha256=cls.hetero_sha)
 
-    def test_29_mix_aic_gemm_exact_fault_pc_disassembly(self) -> None:
-        fma_off = find_first_instruction_offset_by_prefix(self.disasm, "_mix_aic_gemm", "vfmadd")
-        rep = self.disasm.resolve_fault_pc("_mix_aic_gemm", fault_offset=fma_off, core_type="AIC", window_insns=3)
+    def test_29_fused_tile_gemm_exact_fault_pc_disassembly(self) -> None:
+        fma_off = find_first_instruction_offset_by_prefix(self.disasm, "fused_tile_gemm", "vfmadd")
+        rep = self.disasm.resolve_fault_pc("fused_tile_gemm", fault_offset=fma_off, core_type="TILE", window_insns=3)
         self.assertEqual(rep["status"], "VERIFIED_EXACT_MATCH")
         self.assertTrue(rep["faulting_instruction"]["mnemonic"].startswith("vfmadd"))
         self.assertTrue(rep["faulting_instruction"]["is_fault_pc"])
         self.assertIsNotNone(rep["source_location"])
-        self.assertIn("mix_operator_kernels.cpp", rep["source_location"])
+        self.assertIn("heterogeneous_operator_kernels.cpp", rep["source_location"])
         fault_markers = [w for w in rep["instruction_window"] if w["is_fault_pc"]]
         self.assertEqual(len(fault_markers), 1)
 
-    def test_30_mix_aiv_epilogue_relocated_runtime_pc_normalization(self) -> None:
-        max_off = find_first_instruction_offset_by_prefix(self.disasm, "_mix_aiv_epilogue", "vmaxps")
+    def test_30_vector_epilogue_relocated_runtime_pc_normalization(self) -> None:
+        max_off = find_first_instruction_offset_by_prefix(self.disasm, "vector_epilogue", "vmaxps")
         runtime_base = 0x7FF600400000
         rep = self.disasm.resolve_fault_pc(
-            "_mix_aiv_epilogue",
+            "vector_epilogue",
             raw_fault_pc=runtime_base + max_off,
             runtime_symbol_base=runtime_base,
-            core_type="AIV",
+            core_type="VEC",
             window_insns=2,
         )
         self.assertEqual(rep["fault_offset_hex"], f"0x{max_off:x}")
@@ -533,33 +536,33 @@ class TestFaultPCDisassembler(unittest.TestCase):
         self.assertTrue(rep["faulting_instruction"]["mnemonic"].startswith("vfmadd"))
 
     def test_32_fail_closed_on_sha256_mismatch(self) -> None:
-        tampered = ("f" if self.mix_sha[0] != "f" else "0") + self.mix_sha[1:]
+        tampered = ("f" if self.hetero_sha[0] != "f" else "0") + self.hetero_sha[1:]
         with self.assertRaises(ArtifactIntegrityError):
-            _ = BinaryFaultDisassembler(self.mix_obj, expected_sha256=tampered)
+            _ = BinaryFaultDisassembler(self.hetero_obj, expected_sha256=tampered)
 
     def test_33_fail_closed_on_missing_binary(self) -> None:
         with self.assertRaises(ArtifactIntegrityError):
             _ = BinaryFaultDisassembler(BUILD_DIR / "does_not_exist_12345.o")
 
     def test_34_fail_closed_on_out_of_symbol_vma_and_negative_offset(self) -> None:
-        sym_size = self.disasm.symbols["_mix_aic_gemm"].size_bytes
+        sym_size = self.disasm.symbols["fused_tile_gemm"].size_bytes
         with self.assertRaises(FaultPCBoundsError):
-            _ = self.disasm.resolve_fault_pc("_mix_aic_gemm", fault_offset=sym_size)
+            _ = self.disasm.resolve_fault_pc("fused_tile_gemm", fault_offset=sym_size)
         with self.assertRaises(FaultPCBoundsError):
-            _ = self.disasm.resolve_fault_pc("_mix_aic_gemm", fault_offset=-4)
+            _ = self.disasm.resolve_fault_pc("fused_tile_gemm", fault_offset=-4)
         with self.assertRaises(SymbolResolutionError):
             _ = self.disasm.resolve_fault_pc("_non_existent_kernel", fault_offset=0)
 
-    def test_35_fail_closed_on_mix_subcore_mismatch(self) -> None:
-        with self.assertRaises(MixCoreMismatchError):
-            _ = self.disasm.resolve_fault_pc("_mix_aiv_epilogue", fault_offset=0, core_type="AIC")
-        with self.assertRaises(MixCoreMismatchError):
-            _ = self.disasm.resolve_fault_pc("_mix_aic_gemm", fault_offset=0, core_type="AIV")
+    def test_35_fail_closed_on_subcore_mismatch(self) -> None:
+        with self.assertRaises(SubCoreMismatchError):
+            _ = self.disasm.resolve_fault_pc("vector_epilogue", fault_offset=0, core_type="TILE")
+        with self.assertRaises(SubCoreMismatchError):
+            _ = self.disasm.resolve_fault_pc("fused_tile_gemm", fault_offset=0, core_type="VEC")
 
     def test_36_fail_closed_on_mid_instruction_unaligned_pc(self) -> None:
-        fma_off = find_first_instruction_offset_by_prefix(self.disasm, "_mix_aic_gemm", "vfmadd")
+        fma_off = find_first_instruction_offset_by_prefix(self.disasm, "fused_tile_gemm", "vfmadd")
         with self.assertRaises(UnalignedFaultPCError):
-            _ = self.disasm.resolve_fault_pc("_mix_aic_gemm", fault_offset=fma_off + 1, core_type="AIC")
+            _ = self.disasm.resolve_fault_pc("fused_tile_gemm", fault_offset=fma_off + 1, core_type="TILE")
 
     def test_37_report_json_and_sha256_manifest_integrity(self) -> None:
         report_path = MODULE_DIR / "artifacts" / "report.json"

@@ -1,6 +1,8 @@
 # CUDA-MLA-And-LLM-Serving-Lab
 
-A systems engineering and GPU kernel benchmark suite spanning **disaggregated LLM cluster serving simulation**, **Mixture-of-Grouped-Experts (`MoEDualPipe`) scheduling**, **exact-$K$ pipeline stage partitioning**, **verifiable `GRPO/DAPO` RL**, **CUDA `MHA` / `GQA` / DeepSeek `MLA` weight-absorbed attention**, **`Ozaki bf16x3` FP32 tensor-core emulation**, and **native C++17 AVX2+FMA microkernels with DWARF-4 ELF/COFF Fault-PC triage**.
+[![test](https://github.com/bozarnr/CUDA-MLA-And-LLM-Serving-Lab/actions/workflows/test.yml/badge.svg)](https://github.com/bozarnr/CUDA-MLA-And-LLM-Serving-Lab/actions/workflows/test.yml)
+
+Benchmarks and prototypes for disaggregated LLM serving, MoE scheduling, exact-$K$ pipeline partitioning, verifiable RLVR training, CUDA attention (`MHA`, `GQA`, and DeepSeek-style `MLA` with ~14x KV compression), `Ozaki bf16x3` precision emulation, and C++17 `AVX2+FMA` microkernels. In cluster simulation, proactive KV tiering and DAG-aware scheduling reduce p99 TTFT by ~16x over monolithic colocated serving, while real GPU and native C++17/binutils harnesses verify every kernel and assembly invariant on hardware.
 
 ```mermaid
 flowchart LR
@@ -15,7 +17,7 @@ flowchart LR
         C3["C++17 AVX2+FMA Microkernels<br/>4-Stage GEMM, Spill Audit, SPSC/Pool"]
         C4["elf-fault-disassembler<br/>nm + objdump + Fail-Closed Gates"]
     end
-    Tests["tests/ (79/79 pytest Verified)"] --> ServingSim
+    Tests["tests/ (79 pytest Tests)"] --> ServingSim
     Tests --> CudaNative
     Build["scripts/build_native.py"] --> C3
     Build --> C4
@@ -27,6 +29,7 @@ flowchart LR
 
 ```text
 CUDA-MLA-And-LLM-Serving-Lab/
+├── .github/workflows/test.yml           # Linux CPU CI (Python 3.11 + GCC + pytest)
 ├── serving_sim/
 │   ├── disaggregated_serving_sim.py     # 1,000-workflow P/D/KV tri-disaggregated simulator (5 regimes)
 │   ├── moe_dualpipe_partitioner.py      # MoGE + DualPipe EP sweep & Exact-K O(N log Sum) partitioner
@@ -42,7 +45,7 @@ CUDA-MLA-And-LLM-Serving-Lab/
 │   │   ├── gemm_4stage_bench.cpp        # Naive ijk -> Row-major ikj -> 64x64 Tiled -> 4x8 AVX2 FMA
 │   │   ├── register_spill_bench.cpp     # 4 vs 24 live __m256 accumulators (16 ymm ceiling spill study)
 │   │   ├── lockfree_spsc_and_pool_bench.cpp  # alignas(64) SPSC ring + thread-local size-class pool
-│   │   └── mix_operator_kernels.cpp     # Heterogeneous Cube/Vector (_mix_aic_gemm / _mix_aiv_epilogue)
+│   │   └── heterogeneous_operator_kernels.cpp # Heterogeneous sub-core kernels (fused_tile_gemm / vector_epilogue)
 │   └── artifacts/
 │       ├── gpu_benchmarks.json
 │       ├── native_benchmarks.json
@@ -91,10 +94,10 @@ Measured on **`NVIDIA GeForce RTX 5070 Ti Laptop GPU`** (`SM 12.0`, `PyTorch 2.1
 
 ### 5. Native C++17 `AVX2+FMA`, `.s` Spill Audit, Lock-Free `SPSC`, & `elf-fault-disassembler`
 Compiled with **`GCC 16.1.0`** (`-std=c++17 -O3 -mavx2 -mfma -gdwarf-4`):
-- **4-Stage C++17 GEMM (`N=512`)**: Stage 1 naive `ijk` (`1.22 GFLOPS`, scalar) -> Stage 4 `64x64` tiled `4x8` AVX2 FMA microkernel (**`52.63 GFLOPS`, `43.16x` speedup**, `max_diff < 1e-4`).
-- **AVX2 Register-File Spill Audit**: `4`-accumulator kernel incurs **`0` hot-loop `[rsp` spills**; `24`-accumulator kernel exceeds the `16`-register `ymm0..ymm15` ceiling, forcing **`44` hot-loop `[rsp` stack spills** and a **`1.84x` runtime slowdown**.
-- **64-Byte `alignas(64)` Lock-Free `SPSC` & Arena Pool**: Transfers `20M` items losslessly at **`76.74 Mops/s`** (**`1.91x` vs `std::mutex`**, **`1.24x` vs false-shared**; verified `0` `mfence`/`lock` instructions on x86-64 TSO alongside ARMv8 `stlr`/`ldar` mapping); thread-local size-class pool achieves **`12.87x` speedup** over `new`/`delete`.
-- **`elf-fault-disassembler` (`cuda_native_kernels/elf_fault_pc_disassembler.py`)**: Resolves relocated runtime Fault PCs to DWARF-4 source lines via `nm` + `objdump -d -l -M intel` with **4/4 fail-closed gates** (SHA-256 mismatch, out-of-bounds VMA, sub-core `AIC`/`AIV` mismatch, and mid-instruction unaligned PC).
+- **4-Stage C++17 GEMM (`N=512`)**: Stage 1 naive `ijk` (`1.16 GFLOPS`, scalar) -> Stage 4 `64x64` tiled `4x8` AVX2 FMA microkernel (**`49.90 GFLOPS`, `43.13x` speedup**, `max_diff < 1e-4`).
+- **AVX2 Register-File Spill Audit**: `4`-accumulator kernel incurs **`0` hot-loop `[rsp` spills**; `24`-accumulator kernel exceeds the `16`-register `ymm0..ymm15` ceiling, forcing **`44` hot-loop `[rsp` stack spills** and a **`1.81x` runtime slowdown**.
+- **64-Byte `alignas(64)` Lock-Free `SPSC` & Arena Pool**: Transfers `20M` items losslessly at **`70.27 Mops/s`** (**`2.12x` vs `std::mutex`**, **`1.03x` vs false-shared**; verified `0` `mfence`/`lock` instructions on x86-64 TSO alongside ARMv8 `stlr`/`ldar` mapping); thread-local size-class pool achieves **`12.78x` speedup** over `new`/`delete`.
+- **`elf-fault-disassembler` (`cuda_native_kernels/elf_fault_pc_disassembler.py`)**: Resolves relocated runtime Fault PCs to DWARF-4 source lines via `nm` + `objdump -d -l -M intel` with **4/4 fail-closed gates** (SHA-256 mismatch, out-of-bounds VMA, sub-core `TILE`/`VEC` mismatch, and mid-instruction unaligned PC).
 
 ---
 
@@ -103,10 +106,11 @@ Compiled with **`GCC 16.1.0`** (`-std=c++17 -O3 -mavx2 -mfma -gdwarf-4`):
 ```bash
 pip install -r requirements.txt
 
-# 1. Compile the C++17 AVX2+FMA benchmarks & MIX object file (into gitignored build/)
+# 1. Compile the C++17 AVX2+FMA benchmarks & heterogeneous object file (into gitignored build/)
 python scripts/build_native.py
 
-# 2. Run all 79 unit & hardware verification tests (42 serving_sim + 37 cuda_native_kernels)
+# 2. Run all unit & hardware verification tests (42 serving_sim + 37 cuda_native_kernels;
+#    18 CUDA-specific tests skip automatically on CPU-only runners)
 pytest -v
 
 # 3. Optional: Regenerate full JSON reports & SHA-256 manifests
@@ -116,12 +120,12 @@ python cuda_native_kernels/gpu_attention_and_precision_bench.py
 python cuda_native_kernels/generate_report.py
 ```
 
-*Toolchain requirements*: Python >= 3.10, PyTorch with CUDA (tested on `2.11.0+cu128` + RTX 5070 Ti), NumPy, and GCC (`g++`, `nm`, `objdump` via MSYS2 UCRT64 on Windows or standard GNU binutils on Linux; set `BINUTILS_BIN_DIR` if not on `PATH`).
+*Toolchain requirements*: Python >= 3.10, PyTorch (with CUDA for GPU attention/Ozaki tests; CPU-only CI runs all 61 serving-sim, C++17 AVX2, assembly audit, and Fault-PC tests), NumPy, and GCC (`g++`, `nm`, `objdump` via MSYS2 UCRT64 on Windows or standard GNU binutils on Linux; set `BINUTILS_BIN_DIR` if not on `PATH`).
 
 ---
 
 ## Claim Boundary
 
-- **Real Hardware Execution**: All CUDA attention (`MHA`, `GQA-4`, `GQA-8`, DeepSeek `MLA`), `Ozaki bf16x3` / `INT8` matmuls, PyTorch `GRPO/DAPO` autograd loops, C++17 `AVX2+FMA` benchmarks, `.s` assembly analyses, and `nm`/`objdump` Fault-PC triage checks execute directly on real GPU and CPU hardware (`NVIDIA GeForce RTX 5070 Ti Laptop GPU` + `GCC 16.1.0`).
+- **Real Hardware Execution**: All CUDA attention (`MHA`, `GQA-4`, `GQA-8`, DeepSeek `MLA`), `Ozaki bf16x3` / `INT8` matmuls, PyTorch `GRPO/DAPO` autograd loops, C++17 `AVX2+FMA` benchmarks, `.s` assembly analyses, and `nm`/`objdump` Fault-PC triage checks execute directly on real GPU and CPU hardware (`NVIDIA GeForce RTX 5070 Ti Laptop GPU` + `GCC 16.1.0`; Linux CPU CI skips the 18 CUDA-only tests via `skipUnless(torch.cuda.is_available())`).
 - **Cluster & MoE Simulations**: `DisaggregatedClusterSpec` (`384` accelerators, `2.0 TB/s` Unified Bus, `8 TB` Host DRAM, `32 TB` NVMe) and `MoEDualPipe` (`EP64`/`EP128`/`EP320` AlltoAllv + DualPipe latency) combine live PyTorch tensor routing/GroupedMatMul micro-benchmarks with calibrated discrete-event and analytical hardware performance models rather than executing on a physical 384-node cluster.
 - **Standalone & Open-Source Safe**: Zero proprietary model weights, private datasets, or vendor SDKs/binaries are included; all benchmarks and tests run self-contained from public synthetic workloads and standard open-source PyTorch/GCC toolchains.

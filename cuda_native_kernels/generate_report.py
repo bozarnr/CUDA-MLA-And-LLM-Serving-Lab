@@ -144,7 +144,8 @@ def build_pillar4_report(force_rerun: bool = False) -> Dict[str, Any]:
     }
 
     report_path = ARTIFACTS_DIR / "report.json"
-    report_path.write_text(json.dumps(report, indent=2), encoding="utf-8")
+    with report_path.open("w", encoding="utf-8", newline="\n") as f:
+        f.write(json.dumps(report, indent=2) + "\n")
     print(f"[Report] Wrote complete cuda_native_kernels report -> {report_path}")
     return report
 

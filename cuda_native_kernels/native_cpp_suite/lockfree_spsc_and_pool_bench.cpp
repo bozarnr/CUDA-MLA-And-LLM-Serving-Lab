@@ -9,6 +9,7 @@
 // (c) Emits x86-64 TSO (mov) vs ARMv8 AArch64 Weak Memory Order (ldar / stlr) barrier mapping.
 
 #include <immintrin.h>
+#include <algorithm>
 #include <atomic>
 #include <chrono>
 #include <cstdint>
@@ -410,8 +411,24 @@ int main(int argc, char** argv) {
         }
     }
 
-    auto res_aligned = run_queue_benchmark<AlignedLockFreeSPSC<std::uint64_t, 65536>>(items);
-    auto res_false_shared = run_queue_benchmark<FalseSharedSPSC<std::uint64_t, 65536>>(items);
+    // Warmup CPU frequency & thread pool before timed comparison
+    (void)run_queue_benchmark<AlignedLockFreeSPSC<std::uint64_t, 65536>>(std::min<std::uint64_t>(items, 200000ULL));
+    (void)run_queue_benchmark<FalseSharedSPSC<std::uint64_t, 65536>>(std::min<std::uint64_t>(items, 200000ULL));
+
+    auto bench_median_queue = [&](auto tag_fn) {
+        std::vector<QueueBenchOutcome> runs;
+        runs.reserve(3);
+        for (int r = 0; r < 3; ++r) {
+            runs.push_back(tag_fn());
+        }
+        std::sort(runs.begin(), runs.end(), [](const QueueBenchOutcome& a, const QueueBenchOutcome& b) {
+            return a.elapsed_ms < b.elapsed_ms;
+        });
+        return runs[1];
+    };
+
+    auto res_aligned = bench_median_queue([&]() { return run_queue_benchmark<AlignedLockFreeSPSC<std::uint64_t, 65536>>(items); });
+    auto res_false_shared = bench_median_queue([&]() { return run_queue_benchmark<FalseSharedSPSC<std::uint64_t, 65536>>(items); });
     auto res_mutex = run_queue_benchmark<MutexRingQueue<std::uint64_t, 65536>>(items);
     auto res_pool = run_memory_pool_benchmark(allocs);
 

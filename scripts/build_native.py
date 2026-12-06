@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build helper for the C++17 AVX2+FMA native benchmarks and MIX operator object file.
+"""Build helper for the C++17 AVX2+FMA native benchmarks and heterogeneous operator object file.
 
 Compiles all C++17 targets into `cuda_native_kernels/native_cpp_suite/build/` (gitignored)
 with `-fdebug-prefix-map` so DWARF source paths remain portable and relative.

@@ -4,39 +4,39 @@
     "objdump_version": "GNU objdump (GNU Binutils) 2.47.20260726",
     "flags": "-std=c++17 -O3 -mavx2 -mfma -gdwarf-4"
   },
-  "elapsed_seconds": 11.679,
+  "elapsed_seconds": 14.046,
   "gemm_4stage": {
     "benchmark": {
       "N": 512,
       "flops": 268435456.0,
-      "speedup_stage4_over_stage1": 43.1564,
+      "speedup_stage4_over_stage1": 43.1303,
       "stages": [
         {
           "name": "Stage1_Naive_ijk",
-          "latency_ms": 220.128,
-          "gflops": 1.2195,
+          "latency_ms": 232.0192,
+          "gflops": 1.157,
           "speedup_vs_stage1": 1.0,
           "max_diff_vs_stage1": 0.0
         },
         {
           "name": "Stage2_RowMajor_ikj",
-          "latency_ms": 31.4742,
-          "gflops": 8.5287,
-          "speedup_vs_stage1": 6.9939,
+          "latency_ms": 31.9383,
+          "gflops": 8.4048,
+          "speedup_vs_stage1": 7.2646,
           "max_diff_vs_stage1": 4.768372e-07
         },
         {
           "name": "Stage3_CacheTiled_64x64",
-          "latency_ms": 32.3514,
-          "gflops": 8.2975,
-          "speedup_vs_stage1": 6.8043,
+          "latency_ms": 32.9069,
+          "gflops": 8.1574,
+          "speedup_vs_stage1": 7.0508,
           "max_diff_vs_stage1": 4.768372e-07
         },
         {
           "name": "Stage4_Tiled_AVX2_FMA_4x8",
-          "latency_ms": 5.1007,
-          "gflops": 52.6272,
-          "speedup_vs_stage1": 43.1564,
+          "latency_ms": 5.3795,
+          "gflops": 49.8997,
+          "speedup_vs_stage1": 43.1303,
           "max_diff_vs_stage1": 4.768372e-07
         }
       ]
@@ -98,16 +98,16 @@
       "numerical_max_diff_1024_steps": 0.0,
       "kernel_4_accumulators": {
         "live_ymm_accumulators": 4,
-        "latency_ms": 20.4476,
-        "gflops": 75.1188
+        "latency_ms": 21.2898,
+        "gflops": 72.1472
       },
       "kernel_24_accumulators": {
         "live_ymm_accumulators": 24,
-        "latency_ms": 37.639,
-        "gflops": 40.8087
+        "latency_ms": 38.5623,
+        "gflops": 39.8316
       },
-      "spill_slowdown_factor": 1.8408,
-      "spill_throughput_loss_pct": 45.67
+      "spill_slowdown_factor": 1.8113,
+      "spill_throughput_loss_pct": 44.79
     },
     "assembly_audit": {
       "avx2_reduction_4_accumulators": {
@@ -143,25 +143,25 @@
         "items_transferred": 20000000,
         "ring_capacity": 65536,
         "aligned_64b_acquire_release": {
-          "elapsed_ms": 260.6228,
-          "mops_per_sec": 76.7393,
+          "elapsed_ms": 284.6211,
+          "mops_per_sec": 70.2689,
           "fifo_order_verified": true,
           "checksum_verified": true
         },
         "false_shared_single_cacheline": {
-          "elapsed_ms": 324.1141,
-          "mops_per_sec": 61.7067,
+          "elapsed_ms": 292.4166,
+          "mops_per_sec": 68.3956,
           "fifo_order_verified": true,
           "checksum_verified": true
         },
         "mutex_ring_queue": {
-          "elapsed_ms": 496.5288,
-          "mops_per_sec": 40.2796,
+          "elapsed_ms": 603.4795,
+          "mops_per_sec": 33.1411,
           "fifo_order_verified": true,
           "checksum_verified": true
         },
-        "speedup_aligned_vs_false_shared": 1.2436,
-        "speedup_aligned_vs_mutex": 1.9052
+        "speedup_aligned_vs_false_shared": 1.0274,
+        "speedup_aligned_vs_mutex": 2.1203
       },
       "memory_pool": {
         "allocations": 10000000,
@@ -171,11 +171,11 @@
           256,
           512
         ],
-        "thread_local_freelist_ms": 18.7463,
-        "thread_local_freelist_mops": 533.4386,
-        "standard_new_delete_ms": 241.3298,
-        "standard_new_delete_mops": 41.4371,
-        "speedup_vs_new_delete": 12.8735
+        "thread_local_freelist_ms": 20.1182,
+        "thread_local_freelist_mops": 497.0624,
+        "standard_new_delete_ms": 257.0658,
+        "standard_new_delete_mops": 38.9005,
+        "speedup_vs_new_delete": 12.7778
       },
       "isa_memory_model_mapping": {
         "producer_publish_tail": {
@@ -212,14 +212,14 @@
     }
   },
   "fault_pc_disassembler": {
-    "mix_aic_cube_triage": {
+    "tile_gemm_triage": {
       "status": "VERIFIED_EXACT_MATCH",
-      "binary_name": "mix_operator_kernels.o",
+      "binary_name": "heterogeneous_operator_kernels.o",
       "binary_format": "pe-x86-64",
-      "sha256": "6af43f682dbfa989be06a10746d784f50bce731965f999cefbc334a578af5cae",
-      "core_type": "AIC",
+      "sha256": "50a46816ad18007b75c5d3d1802f8f6081d8ecc3e7cf337b7eaf442959e84c79",
+      "core_type": "TILE",
       "symbol": {
-        "name": "_mix_aic_gemm",
+        "name": "fused_tile_gemm",
         "nm_type": "T",
         "start_vma_hex": "0x0",
         "end_vma_hex": "0x2e0",
@@ -238,10 +238,10 @@
         "mnemonic": "vfmadd231ps",
         "operands": "ymm0,ymm1,YMMWORD PTR [r15]",
         "disasm_text": "vfmadd231ps ymm0,ymm1,YMMWORD PTR [r15]",
-        "source_location": "native_cpp_suite/mix_operator_kernels.cpp:25 [inlined: C:65]",
+        "source_location": "native_cpp_suite/heterogeneous_operator_kernels.cpp:25 [inlined: C:65]",
         "is_fault_pc": true
       },
-      "source_location": "native_cpp_suite/mix_operator_kernels.cpp:25 [inlined: C:65]",
+      "source_location": "native_cpp_suite/heterogeneous_operator_kernels.cpp:25 [inlined: C:65]",
       "instruction_window": [
         {
           "vma": 246,
@@ -253,7 +253,7 @@
           "mnemonic": "cs",
           "operands": "nop WORD PTR [rax+rax*1+0x0]",
           "disasm_text": "cs nop WORD PTR [rax+rax*1+0x0]",
-          "source_location": "native_cpp_suite/mix_operator_kernels.cpp:25 [inlined: C:849]",
+          "source_location": "native_cpp_suite/heterogeneous_operator_kernels.cpp:25 [inlined: C:849]",
           "is_fault_pc": false
         },
         {
@@ -266,7 +266,7 @@
           "mnemonic": "vbroadcastss",
           "operands": "ymm1,DWORD PTR [rdi]",
           "disasm_text": "vbroadcastss ymm1,DWORD PTR [rdi]",
-          "source_location": "native_cpp_suite/mix_operator_kernels.cpp:25 [inlined: C:1274]",
+          "source_location": "native_cpp_suite/heterogeneous_operator_kernels.cpp:25 [inlined: C:1274]",
           "is_fault_pc": false
         },
         {
@@ -279,7 +279,7 @@
           "mnemonic": "add",
           "operands": "rdi,0x4",
           "disasm_text": "add    rdi,0x4",
-          "source_location": "native_cpp_suite/mix_operator_kernels.cpp:25",
+          "source_location": "native_cpp_suite/heterogeneous_operator_kernels.cpp:25",
           "is_fault_pc": false
         },
         {
@@ -292,7 +292,7 @@
           "mnemonic": "vfmadd231ps",
           "operands": "ymm0,ymm1,YMMWORD PTR [r15]",
           "disasm_text": "vfmadd231ps ymm0,ymm1,YMMWORD PTR [r15]",
-          "source_location": "native_cpp_suite/mix_operator_kernels.cpp:25 [inlined: C:65]",
+          "source_location": "native_cpp_suite/heterogeneous_operator_kernels.cpp:25 [inlined: C:65]",
           "is_fault_pc": true
         },
         {
@@ -305,7 +305,7 @@
           "mnemonic": "add",
           "operands": "r15,rcx",
           "disasm_text": "add    r15,rcx",
-          "source_location": "native_cpp_suite/mix_operator_kernels.cpp:25",
+          "source_location": "native_cpp_suite/heterogeneous_operator_kernels.cpp:25",
           "is_fault_pc": false
         },
         {
@@ -318,7 +318,7 @@
           "mnemonic": "cmp",
           "operands": "rdi,r10",
           "disasm_text": "cmp    rdi,r10",
-          "source_location": "native_cpp_suite/mix_operator_kernels.cpp:25",
+          "source_location": "native_cpp_suite/heterogeneous_operator_kernels.cpp:25",
           "is_fault_pc": false
         },
         {
@@ -329,21 +329,21 @@
           "raw_bytes_hex": "75 ea",
           "byte_length": 2,
           "mnemonic": "jne",
-          "operands": "100 <_mix_aic_gemm+0x100>",
-          "disasm_text": "jne    100 <_mix_aic_gemm+0x100>",
-          "source_location": "native_cpp_suite/mix_operator_kernels.cpp:25",
+          "operands": "100 <fused_tile_gemm+0x100>",
+          "disasm_text": "jne    100 <fused_tile_gemm+0x100>",
+          "source_location": "native_cpp_suite/heterogeneous_operator_kernels.cpp:25",
           "is_fault_pc": false
         }
       ]
     },
-    "mix_aiv_vector_relocated_triage": {
+    "vector_epilogue_relocated_triage": {
       "status": "VERIFIED_EXACT_MATCH",
-      "binary_name": "mix_operator_kernels.o",
+      "binary_name": "heterogeneous_operator_kernels.o",
       "binary_format": "pe-x86-64",
-      "sha256": "6af43f682dbfa989be06a10746d784f50bce731965f999cefbc334a578af5cae",
-      "core_type": "AIV",
+      "sha256": "50a46816ad18007b75c5d3d1802f8f6081d8ecc3e7cf337b7eaf442959e84c79",
+      "core_type": "VEC",
       "symbol": {
-        "name": "_mix_aiv_epilogue",
+        "name": "vector_epilogue",
         "nm_type": "T",
         "start_vma_hex": "0x2e0",
         "end_vma_hex": "0x400",
@@ -362,10 +362,10 @@
         "mnemonic": "vmaxps",
         "operands": "ymm0,ymm0,ymm1",
         "disasm_text": "vmaxps ymm0,ymm0,ymm1",
-        "source_location": "native_cpp_suite/mix_operator_kernels.cpp:54 [inlined: C:304]",
+        "source_location": "native_cpp_suite/heterogeneous_operator_kernels.cpp:54 [inlined: C:304]",
         "is_fault_pc": true
       },
-      "source_location": "native_cpp_suite/mix_operator_kernels.cpp:54 [inlined: C:304]",
+      "source_location": "native_cpp_suite/heterogeneous_operator_kernels.cpp:54 [inlined: C:304]",
       "instruction_window": [
         {
           "vma": 832,
@@ -377,7 +377,7 @@
           "mnemonic": "vmovups",
           "operands": "ymm0,YMMWORD PTR [r9+rax*1]",
           "disasm_text": "vmovups ymm0,YMMWORD PTR [r9+rax*1]",
-          "source_location": "native_cpp_suite/mix_operator_kernels.cpp:54 [inlined: C:849]",
+          "source_location": "native_cpp_suite/heterogeneous_operator_kernels.cpp:54 [inlined: C:849]",
           "is_fault_pc": false
         },
         {
@@ -390,7 +390,7 @@
           "mnemonic": "vaddps",
           "operands": "ymm0,ymm0,YMMWORD PTR [rcx+rax*1]",
           "disasm_text": "vaddps ymm0,ymm0,YMMWORD PTR [rcx+rax*1]",
-          "source_location": "native_cpp_suite/mix_operator_kernels.cpp:54 [inlined: C:133]",
+          "source_location": "native_cpp_suite/heterogeneous_operator_kernels.cpp:54 [inlined: C:133]",
           "is_fault_pc": false
         },
         {
@@ -403,7 +403,7 @@
           "mnemonic": "vxorps",
           "operands": "xmm1,xmm1,xmm1",
           "disasm_text": "vxorps xmm1,xmm1,xmm1",
-          "source_location": "native_cpp_suite/mix_operator_kernels.cpp:54 [inlined: C:304]",
+          "source_location": "native_cpp_suite/heterogeneous_operator_kernels.cpp:54 [inlined: C:304]",
           "is_fault_pc": false
         },
         {
@@ -416,7 +416,7 @@
           "mnemonic": "vmaxps",
           "operands": "ymm0,ymm0,ymm1",
           "disasm_text": "vmaxps ymm0,ymm0,ymm1",
-          "source_location": "native_cpp_suite/mix_operator_kernels.cpp:54 [inlined: C:304]",
+          "source_location": "native_cpp_suite/heterogeneous_operator_kernels.cpp:54 [inlined: C:304]",
           "is_fault_pc": true
         },
         {
@@ -429,7 +429,7 @@
           "mnemonic": "vmulps",
           "operands": "ymm0,ymm0,ymm2",
           "disasm_text": "vmulps ymm0,ymm0,ymm2",
-          "source_location": "native_cpp_suite/mix_operator_kernels.cpp:54 [inlined: C:304]",
+          "source_location": "native_cpp_suite/heterogeneous_operator_kernels.cpp:54 [inlined: C:304]",
           "is_fault_pc": false
         },
         {
@@ -442,7 +442,7 @@
           "mnemonic": "vmovups",
           "operands": "YMMWORD PTR [r8+rax*1],ymm0",
           "disasm_text": "vmovups YMMWORD PTR [r8+rax*1],ymm0",
-          "source_location": "native_cpp_suite/mix_operator_kernels.cpp:54 [inlined: C:855]",
+          "source_location": "native_cpp_suite/heterogeneous_operator_kernels.cpp:54 [inlined: C:855]",
           "is_fault_pc": false
         },
         {
@@ -455,7 +455,7 @@
           "mnemonic": "add",
           "operands": "rax,0x20",
           "disasm_text": "add    rax,0x20",
-          "source_location": "native_cpp_suite/mix_operator_kernels.cpp:54",
+          "source_location": "native_cpp_suite/heterogeneous_operator_kernels.cpp:54",
           "is_fault_pc": false
         }
       ]
@@ -464,7 +464,7 @@
       "status": "VERIFIED_EXACT_MATCH",
       "binary_name": "gemm_4stage_bench.exe",
       "binary_format": "pei-x86-64",
-      "sha256": "5d9af061b42bf7a8d5a4788c3d0082cb19c95e3b82e9addc868267d2ef7e6dff",
+      "sha256": "0eddbbf3e05a6d1fd9989e2d18fc8d8c098d15283c801468c53308abf6ac3b16",
       "core_type": null,
       "symbol": {
         "name": "gemm_stage4_avx2_fma_microkernel",
@@ -587,7 +587,7 @@
     "fail_closed_gates": {
       "sha256_mismatch_rejected": true,
       "out_of_bounds_vma_rejected": true,
-      "mix_subcore_mismatch_rejected": true,
+      "subcore_mismatch_rejected": true,
       "mid_instruction_unaligned_pc_rejected": true
     }
   }

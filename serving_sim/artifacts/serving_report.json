@@ -1,7 +1,7 @@
 {
   "suite": "serving_sim",
   "title": "Unified-Bus P/D/KV Tri-Disaggregated Serving, Continuum Approval-Aware KV Tiering, Autellix DAG Scheduler, MoEDualPipe Hardware-Affinity Optimizer & Verifiable GRPO/DAPO RL Pipeline",
-  "generated_at_utc": "2026-12-06T11:00:31.599601+00:00",
+  "generated_at_utc": "2026-12-06T11:24:34.874064+00:00",
   "environment": {
     "os": "Windows-11-10.0.26200-SP0",
     "python_version": "3.12.10",
@@ -9,7 +9,7 @@
     "numpy_version": "2.5.1",
     "cuda_available": true,
     "cuda_device_name": "NVIDIA GeForce RTX 5070 Ti Laptop GPU",
-    "total_benchmark_wall_time_s": 12.970219900016673
+    "total_benchmark_wall_time_s": 12.400229700026102
   },
   "unit_tests": {
     "tests_run": 42,
@@ -297,7 +297,7 @@
         "shared_and_attn_hw_us": 215.5453391632928,
         "step_e2e_hw_us": 1584.1231708231862,
         "achieved_mfu": 0.2559642001626939,
-        "cuda_sim_wall_us": 169538.46740722656
+        "cuda_sim_wall_us": 158810.36376953125
       },
       {
         "ep_degree": 64,
@@ -314,7 +314,7 @@
         "shared_and_attn_hw_us": 215.5453391632928,
         "step_e2e_hw_us": 662.8990644651861,
         "achieved_mfu": 0.6116750529827337,
-        "cuda_sim_wall_us": 789.3760204315186
+        "cuda_sim_wall_us": 1010.9440088272095
       },
       {
         "ep_degree": 64,
@@ -331,7 +331,7 @@
         "shared_and_attn_hw_us": 215.5453391632928,
         "step_e2e_hw_us": 612.543352386977,
         "achieved_mfu": 0.6619593842605027,
-        "cuda_sim_wall_us": 37506.20651245117
+        "cuda_sim_wall_us": 37459.678649902344
       },
       {
         "ep_degree": 64,
@@ -348,7 +348,7 @@
         "shared_and_attn_hw_us": 215.5453391632928,
         "step_e2e_hw_us": 563.149555486977,
         "achieved_mfu": 0.720019782361924,
-        "cuda_sim_wall_us": 1678.0799627304077
+        "cuda_sim_wall_us": 1585.9520435333252
       },
       {
         "ep_degree": 64,
@@ -365,7 +365,7 @@
         "shared_and_attn_hw_us": 215.5453391632928,
         "step_e2e_hw_us": 14365.285268559073,
         "achieved_mfu": 0.028226297828307545,
-        "cuda_sim_wall_us": 1667.7119731903076
+        "cuda_sim_wall_us": 1545.85599899292
       },
       {
         "ep_degree": 64,
@@ -382,7 +382,7 @@
         "shared_and_attn_hw_us": 215.5453391632928,
         "step_e2e_hw_us": 2958.860366932698,
         "achieved_mfu": 0.13703884945381417,
-        "cuda_sim_wall_us": 1055.3280115127563
+        "cuda_sim_wall_us": 752.3840069770813
       },
       {
         "ep_degree": 64,
@@ -399,7 +399,7 @@
         "shared_and_attn_hw_us": 215.5453391632928,
         "step_e2e_hw_us": 617.8986576754728,
         "achieved_mfu": 0.6562222062503805,
-        "cuda_sim_wall_us": 1599.2000102996826
+        "cuda_sim_wall_us": 2111.392021179199
       },
       {
         "ep_degree": 64,
@@ -416,7 +416,7 @@
         "shared_and_attn_hw_us": 215.5453391632928,
         "step_e2e_hw_us": 567.8119820504728,
         "achieved_mfu": 0.7141075447451625,
-        "cuda_sim_wall_us": 1586.9760513305664
+        "cuda_sim_wall_us": 1407.3280096054077
       },
       {
         "ep_degree": 64,
@@ -433,7 +433,7 @@
         "shared_and_attn_hw_us": 215.5453391632928,
         "step_e2e_hw_us": 87128.10631656297,
         "achieved_mfu": 0.004653823404651068,
-        "cuda_sim_wall_us": 824.9279856681824
+        "cuda_sim_wall_us": 750.2080202102661
       },
       {
         "ep_degree": 64,
@@ -450,7 +450,7 @@
         "shared_and_attn_hw_us": 215.5453391632928,
         "step_e2e_hw_us": 9685.015614802605,
         "achieved_mfu": 0.04186661503768898,
-        "cuda_sim_wall_us": 856.9279909133911
+        "cuda_sim_wall_us": 784.0319871902466
       },
       {
         "ep_degree": 64,
@@ -467,7 +467,7 @@
         "shared_and_attn_hw_us": 215.5453391632928,
         "step_e2e_hw_us": 630.1424604777486,
         "achieved_mfu": 0.6434716684089653,
-        "cuda_sim_wall_us": 1774.6880054473877
+        "cuda_sim_wall_us": 1709.3119621276855
       },
       {
         "ep_degree": 64,
@@ -484,7 +484,7 @@
         "shared_and_attn_hw_us": 215.5453391632928,
         "step_e2e_hw_us": 578.4693296527486,
         "achieved_mfu": 0.7009512857360194,
-        "cuda_sim_wall_us": 1723.8399982452393
+        "cuda_sim_wall_us": 1495.8399534225464
       },
       {
         "ep_degree": 64,
@@ -501,7 +501,7 @@
         "shared_and_attn_hw_us": 215.5453391632928,
         "step_e2e_hw_us": 238936.17872855984,
         "achieved_mfu": 0.0016970172643448276,
-        "cuda_sim_wall_us": 1206.976056098938
+        "cuda_sim_wall_us": 756.8320035934448
       },
       {
         "ep_degree": 64,
@@ -518,7 +518,7 @@
         "shared_and_attn_hw_us": 215.5453391632928,
         "step_e2e_hw_us": 19704.22421025929,
         "achieved_mfu": 0.020578268702800738,
-        "cuda_sim_wall_us": 875.7439851760864
+        "cuda_sim_wall_us": 773.6319899559021
       },
       {
         "ep_degree": 64,
@@ -535,7 +535,7 @@
         "shared_and_attn_hw_us": 215.5453391632928,
         "step_e2e_hw_us": 630.907841590391,
         "achieved_mfu": 0.6426910455841178,
-        "cuda_sim_wall_us": 1494.5600032806396
+        "cuda_sim_wall_us": 1778.2080173492432
       },
       {
         "ep_degree": 64,
@@ -552,7 +552,7 @@
         "shared_and_attn_hw_us": 215.5453391632928,
         "step_e2e_hw_us": 579.135431090391,
         "achieved_mfu": 0.7001450759376188,
-        "cuda_sim_wall_us": 1399.3279933929443
+        "cuda_sim_wall_us": 1549.8559474945068
       },
       {
         "ep_degree": 128,
@@ -569,7 +569,7 @@
         "shared_and_attn_hw_us": 215.5453391632928,
         "step_e2e_hw_us": 1772.0789583294052,
         "achieved_mfu": 0.2288153236474322,
-        "cuda_sim_wall_us": 1213.088035583496
+        "cuda_sim_wall_us": 909.7920060157776
       },
       {
         "ep_degree": 128,
@@ -586,7 +586,7 @@
         "shared_and_attn_hw_us": 215.5453391632928,
         "step_e2e_hw_us": 671.6557577182626,
         "achieved_mfu": 0.6037003564987413,
-        "cuda_sim_wall_us": 803.1359910964966
+        "cuda_sim_wall_us": 694.4320201873779
       },
       {
         "ep_degree": 128,
@@ -603,7 +603,7 @@
         "shared_and_attn_hw_us": 215.5453391632928,
         "step_e2e_hw_us": 617.5831273664019,
         "achieved_mfu": 0.6565574777083952,
-        "cuda_sim_wall_us": 1614.3360137939453
+        "cuda_sim_wall_us": 2181.2798976898193
       },
       {
         "ep_degree": 128,
@@ -620,7 +620,7 @@
         "shared_and_attn_hw_us": 215.5453391632928,
         "step_e2e_hw_us": 567.199862709259,
         "achieved_mfu": 0.7148782061444041,
-        "cuda_sim_wall_us": 1819.200038909912
+        "cuda_sim_wall_us": 1980.1280498504639
       },
       {
         "ep_degree": 128,
@@ -637,7 +637,7 @@
         "shared_and_attn_hw_us": 215.5453391632928,
         "step_e2e_hw_us": 22269.054508186968,
         "achieved_mfu": 0.018208174048425705,
-        "cuda_sim_wall_us": 1030.0159454345703
+        "cuda_sim_wall_us": 826.4319896697998
       },
       {
         "ep_degree": 128,
@@ -654,7 +654,7 @@
         "shared_and_attn_hw_us": 215.5453391632928,
         "step_e2e_hw_us": 3602.2314219981713,
         "achieved_mfu": 0.1125632345281211,
-        "cuda_sim_wall_us": 1088.4159803390503
+        "cuda_sim_wall_us": 965.9519791603088
       },
       {
         "ep_degree": 128,
@@ -671,7 +671,7 @@
         "shared_and_attn_hw_us": 215.5453391632928,
         "step_e2e_hw_us": 623.7115023389684,
         "achieved_mfu": 0.6501063694646789,
-        "cuda_sim_wall_us": 1817.728042602539
+        "cuda_sim_wall_us": 1415.6160354614258
       },
       {
         "ep_degree": 128,
@@ -688,7 +688,7 @@
         "shared_and_attn_hw_us": 215.5453391632928,
         "step_e2e_hw_us": 572.5293133389684,
         "achieved_mfu": 0.7082236855510695,
-        "cuda_sim_wall_us": 2278.9759635925293
+        "cuda_sim_wall_us": 1591.3280248641968
       },
       {
         "ep_degree": 128,
@@ -705,7 +705,7 @@
         "shared_and_attn_hw_us": 215.5453391632928,
         "step_e2e_hw_us": 186609.48480598727,
         "achieved_mfu": 0.0021728735857157126,
-        "cuda_sim_wall_us": 816.8960213661194
+        "cuda_sim_wall_us": 730.7519912719727
       },
       {
         "ep_degree": 128,
@@ -722,7 +722,7 @@
         "shared_and_attn_hw_us": 215.5453391632928,
         "step_e2e_hw_us": 14231.373573571303,
         "achieved_mfu": 0.028491896322077513,
-        "cuda_sim_wall_us": 862.1760010719299
+        "cuda_sim_wall_us": 1083.9359760284424
       },
       {
         "ep_degree": 128,
@@ -739,7 +739,7 @@
         "shared_and_attn_hw_us": 215.5453391632928,
         "step_e2e_hw_us": 632.906105869247,
         "achieved_mfu": 0.6406618874723194,
-        "cuda_sim_wall_us": 1883.903980255127
+        "cuda_sim_wall_us": 1509.119987487793
       },
       {
         "ep_degree": 128,
@@ -756,7 +756,7 @@
         "shared_and_attn_hw_us": 215.5453391632928,
         "step_e2e_hw_us": 580.523734212104,
         "achieved_mfu": 0.6984707023723493,
-        "cuda_sim_wall_us": 1543.3599948883057
+        "cuda_sim_wall_us": 1477.6959419250488
       },
       {
         "ep_degree": 128,
@@ -773,7 +773,7 @@
         "shared_and_attn_hw_us": 215.5453391632928,
         "step_e2e_hw_us": 582003.6488916118,
         "achieved_mfu": 0.000696694636109508,
-        "cuda_sim_wall_us": 1326.7840147018433
+        "cuda_sim_wall_us": 794.9119806289673
       },
       {
         "ep_degree": 128,
@@ -790,7 +790,7 @@
         "shared_and_attn_hw_us": 215.5453391632928,
         "step_e2e_hw_us": 31413.336713761917,
         "achieved_mfu": 0.012907855796207427,
-        "cuda_sim_wall_us": 1411.6159677505493
+        "cuda_sim_wall_us": 997.9519844055176
       },
       {
         "ep_degree": 128,
@@ -807,7 +807,7 @@
         "shared_and_attn_hw_us": 215.5453391632928,
         "step_e2e_hw_us": 642.1031586852395,
         "achieved_mfu": 0.6314854784536484,
-        "cuda_sim_wall_us": 2238.3360862731934
+        "cuda_sim_wall_us": 1474.2399454116821
       },
       {
         "ep_degree": 128,
@@ -824,7 +824,7 @@
         "shared_and_attn_hw_us": 215.5453391632928,
         "step_e2e_hw_us": 588.5184489995252,
         "achieved_mfu": 0.6889823438300989,
-        "cuda_sim_wall_us": 2467.711925506592
+        "cuda_sim_wall_us": 1480.064034461975
       },
       {
         "ep_degree": 320,
@@ -841,7 +841,7 @@
         "shared_and_attn_hw_us": 215.5453391632928,
         "step_e2e_hw_us": 2320.245338123028,
         "achieved_mfu": 0.17475687321365815,
-        "cuda_sim_wall_us": 1864.7359609603882
+        "cuda_sim_wall_us": 906.4639806747437
       },
       {
         "ep_degree": 320,
@@ -858,7 +858,7 @@
         "shared_and_attn_hw_us": 215.5453391632928,
         "step_e2e_hw_us": 746.0732244136991,
         "achieved_mfu": 0.5434839464954562,
-        "cuda_sim_wall_us": 874.7519850730896
+        "cuda_sim_wall_us": 832.2880268096924
       },
       {
         "ep_degree": 320,
@@ -875,7 +875,7 @@
         "shared_and_attn_hw_us": 215.5453391632928,
         "step_e2e_hw_us": 630.1192876686778,
         "achieved_mfu": 0.6434953322554882,
-        "cuda_sim_wall_us": 1906.3999652862549
+        "cuda_sim_wall_us": 1503.4879446029663
       },
       {
         "ep_degree": 320,
@@ -892,7 +892,7 @@
         "shared_and_attn_hw_us": 215.5453391632928,
         "step_e2e_hw_us": 577.8922932115349,
         "achieved_mfu": 0.7016511989207713,
-        "cuda_sim_wall_us": 2017.7600383758545
+        "cuda_sim_wall_us": 1450.8800506591797
       },
       {
         "ep_degree": 320,
@@ -909,7 +909,7 @@
         "shared_and_attn_hw_us": 215.5453391632928,
         "step_e2e_hw_us": 40486.722801604636,
         "achieved_mfu": 0.01001510599822806,
-        "cuda_sim_wall_us": 986.3359928131104
+        "cuda_sim_wall_us": 994.4959878921509
       },
       {
         "ep_degree": 320,
@@ -926,7 +926,7 @@
         "shared_and_attn_hw_us": 215.5453391632928,
         "step_e2e_hw_us": 4751.604184302408,
         "achieved_mfu": 0.08533514254375472,
-        "cuda_sim_wall_us": 1003.9039850234985
+        "cuda_sim_wall_us": 712.0320200920105
       },
       {
         "ep_degree": 320,
@@ -943,7 +943,7 @@
         "shared_and_attn_hw_us": 215.5453391632928,
         "step_e2e_hw_us": 649.2943302168768,
         "achieved_mfu": 0.6244915464509133,
-        "cuda_sim_wall_us": 2032.0639610290527
+        "cuda_sim_wall_us": 1607.7760457992554
       },
       {
         "ep_degree": 320,
@@ -960,7 +960,7 @@
         "shared_and_attn_hw_us": 215.5453391632928,
         "step_e2e_hw_us": 594.5496909204483,
         "achieved_mfu": 0.6819931564529249,
-        "cuda_sim_wall_us": 2128.511905670166
+        "cuda_sim_wall_us": 1450.816035270691
       },
       {
         "ep_degree": 320,
@@ -977,7 +977,7 @@
         "shared_and_attn_hw_us": 215.5453391632928,
         "step_e2e_hw_us": 447983.5983379872,
         "achieved_mfu": 0.0009051197898388871,
-        "cuda_sim_wall_us": 776.7680287361145
+        "cuda_sim_wall_us": 927.0399808883667
       },
       {
         "ep_degree": 320,
@@ -994,7 +994,7 @@
         "shared_and_attn_hw_us": 215.5453391632928,
         "step_e2e_hw_us": 22172.62990179306,
         "achieved_mfu": 0.01828735798030693,
-        "cuda_sim_wall_us": 783.519983291626
+        "cuda_sim_wall_us": 709.1519832611084
       },
       {
         "ep_degree": 320,
@@ -1011,7 +1011,7 @@
         "shared_and_attn_hw_us": 215.5453391632928,
         "step_e2e_hw_us": 653.1306204229453,
         "achieved_mfu": 0.6208234734368647,
-        "cuda_sim_wall_us": 1568.8320398330688
+        "cuda_sim_wall_us": 1560.7999563217163
       },
       {
         "ep_degree": 320,
@@ -1028,7 +1028,7 @@
         "shared_and_attn_hw_us": 215.5453391632928,
         "step_e2e_hw_us": 597.8813242658025,
         "achieved_mfu": 0.6781928184107019,
-        "cuda_sim_wall_us": 1920.1279878616333
+        "cuda_sim_wall_us": 1353.3120155334473
       },
       {
         "ep_degree": 320,
@@ -1045,7 +1045,7 @@
         "shared_and_attn_hw_us": 215.5453391632928,
         "step_e2e_hw_us": 1283161.4693598747,
         "achieved_mfu": 0.00031599984106538587,
-        "cuda_sim_wall_us": 924.5120286941528
+        "cuda_sim_wall_us": 1019.9680328369141
       },
       {
         "ep_degree": 320,
@@ -1062,7 +1062,7 @@
         "shared_and_attn_hw_us": 215.5453391632928,
         "step_e2e_hw_us": 46580.553192926905,
         "achieved_mfu": 0.008704894909674837,
-        "cuda_sim_wall_us": 868.9919710159302
+        "cuda_sim_wall_us": 782.3039889335632
       },
       {
         "ep_degree": 320,
@@ -1079,7 +1079,7 @@
         "shared_and_attn_hw_us": 215.5453391632928,
         "step_e2e_hw_us": 656.9673378611565,
         "achieved_mfu": 0.6171978377175293,
-        "cuda_sim_wall_us": 1641.6319608688354
+        "cuda_sim_wall_us": 1539.680004119873
       },
       {
         "ep_degree": 320,
@@ -1096,7 +1096,7 @@
         "shared_and_attn_hw_us": 215.5453391632928,
         "step_e2e_hw_us": 601.2130088790136,
         "achieved_mfu": 0.6744345421516732,
-        "cuda_sim_wall_us": 1714.8799896240234
+        "cuda_sim_wall_us": 1522.271990776062
       }
     ],
     "ep320_alpha1_3_summary": {
@@ -1190,8 +1190,8 @@
         "exact_dp_cost": 3233,
         "fast_exact_cost": 3233,
         "greedy_suboptimality_pct": 0.0,
-        "dp_wall_ms": 0.9952000109478831,
-        "fast_wall_ms": 0.5036999937146902
+        "dp_wall_ms": 0.697100069373846,
+        "fast_wall_ms": 0.4314000252634287
       },
       {
         "pp_stages_k": 8,
@@ -1200,8 +1200,8 @@
         "exact_dp_cost": 1724,
         "fast_exact_cost": 1724,
         "greedy_suboptimality_pct": 0.0,
-        "dp_wall_ms": 1.8909999635070562,
-        "fast_wall_ms": 0.5102999275550246
+        "dp_wall_ms": 1.409200020134449,
+        "fast_wall_ms": 0.4282998852431774
       },
       {
         "pp_stages_k": 16,
@@ -1210,8 +1210,8 @@
         "exact_dp_cost": 994,
         "fast_exact_cost": 994,
         "greedy_suboptimality_pct": 0.0,
-        "dp_wall_ms": 4.170799977146089,
-        "fast_wall_ms": 0.5388999124988914
+        "dp_wall_ms": 2.7623999631032348,
+        "fast_wall_ms": 0.4246999742463231
       }
     ],
     "stress_verification_500_graphs": {
@@ -1227,11 +1227,11 @@
       "exact_dp_bottleneck": 5920,
       "fast_solver_bottleneck": 5920,
       "exact_match": true,
-      "exact_dp_wall_ms": 625.1722000306472,
-      "fast_solver_decision_only_ms": 16.396099934354424,
-      "fast_solver_median_wall_ms": 18.954499973915517,
-      "speedup_decision_vs_dp_x": 38.12932359119965,
-      "speedup_vs_vectorized_dp_x": 32.9827851376183
+      "exact_dp_wall_ms": 611.5950000239536,
+      "fast_solver_decision_only_ms": 16.863199998624623,
+      "fast_solver_median_wall_ms": 18.78400007262826,
+      "speedup_decision_vs_dp_x": 36.26802742503415,
+      "speedup_vs_vectorized_dp_x": 32.5593589043454
     }
   },
   "module3_verifiable_grpo_dapo_rl": {
@@ -1257,7 +1257,7 @@
       "reward_mode": "naive_flat",
       "use_dapo": false,
       "device": "cuda",
-      "wall_time_s": 2.748014000011608,
+      "wall_time_s": 2.655877699959092,
       "initial_verified_pass_rate": 0.010416666977107525,
       "final_verified_pass_rate": 0.00048828125,
       "final_optimal_hap_rate": 0.0,
@@ -1348,7 +1348,7 @@
       "reward_mode": "multiplicative_gated",
       "use_dapo": true,
       "device": "cuda",
-      "wall_time_s": 3.0494867999805138,
+      "wall_time_s": 2.970069299917668,
       "initial_verified_pass_rate": 0.010416666977107525,
       "final_verified_pass_rate": 0.98291015625,
       "final_optimal_hap_rate": 0.72021484375,
@@ -1452,20 +1452,20 @@
       "sha256": "3409bef737e5dc2e091f6fbbf5ed02165ca088a6e0061098c22cb82d64baa0f6"
     },
     "disaggregated_serving_sim.py": {
-      "size_bytes": 51565,
-      "sha256": "8df8cc7aa17f0fa59b7eb803f49bc713d5fbba1cd4d40c28da7706161aa0e026"
+      "size_bytes": 50510,
+      "sha256": "05478b9380a54d5e934ef16dcc86af852e8fc4bd1d9d3bdfeaab39ae34687bc3"
     },
     "moe_dualpipe_partitioner.py": {
-      "size_bytes": 43774,
-      "sha256": "368ba07e776aaf976a20a6bf4f898f8711b535592177b23e9d0a00f95e197f5b"
+      "size_bytes": 42813,
+      "sha256": "a7d859a20f0338fab41217662fbc167c53559532e5d69807754504dce40ed80b"
     },
     "run_serving_benchmarks.py": {
-      "size_bytes": 5330,
-      "sha256": "3fef4e43a68466f2850a27129f00d6818cc52fd7d00f1a497351c7679ef69887"
+      "size_bytes": 5199,
+      "sha256": "58f560bd88939f727a9c39dc39e3ad3df5b14341f78432ff1f6bbc1af63949ca"
     },
     "verifiable_grpo_flywheel.py": {
-      "size_bytes": 23839,
-      "sha256": "19e9d1e9883c2f49d89c4cad8a1ba4925108e75794b4a5d88b42af6c3d2e9bd9"
+      "size_bytes": 23306,
+      "sha256": "453a2b7fa20984aa05381dc6b19379a54c92bb1ddfe65c98089f5f050117bcd0"
     }
   }
 }

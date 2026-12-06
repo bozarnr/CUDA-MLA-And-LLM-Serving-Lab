@@ -750,7 +750,7 @@ def simulate_architecture(
         else:
             effective_p_queue_wait_s = raw_p_queue_wait_s
 
-        # Attention context scan cost for cached prefix + Cube GEMM for new/recomputed tokens
+        # Attention context scan cost for cached prefix + Matrix GEMM for new/recomputed tokens
         cached_attn_scan_s = (prefix_hit_tok * hw.kv_bytes_per_token) / (
             hw.tp_degree * hw.hbm_bw_prefill_tbps * 1e12
         )
