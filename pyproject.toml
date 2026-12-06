@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cuda-mla-and-llm-serving-lab"
+version = "0.1.0"
+description = "Tri-Disaggregated LLM Serving Simulator, MoE DualPipe & Exact-K Partitioner, CUDA MLA/Ozaki Benchmarks, and C++17 AVX2/FMA Systems Suite"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+dependencies = [
+    "numpy>=1.26",
+    "torch>=2.4",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

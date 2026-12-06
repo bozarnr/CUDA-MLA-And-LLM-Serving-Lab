@@ -1,0 +1,594 @@
+{
+  "toolchain": {
+    "gpp_version": "g++.exe (Rev5, Built by MSYS2 project) 16.1.0",
+    "objdump_version": "GNU objdump (GNU Binutils) 2.47.20260726",
+    "flags": "-std=c++17 -O3 -mavx2 -mfma -gdwarf-4"
+  },
+  "elapsed_seconds": 11.679,
+  "gemm_4stage": {
+    "benchmark": {
+      "N": 512,
+      "flops": 268435456.0,
+      "speedup_stage4_over_stage1": 43.1564,
+      "stages": [
+        {
+          "name": "Stage1_Naive_ijk",
+          "latency_ms": 220.128,
+          "gflops": 1.2195,
+          "speedup_vs_stage1": 1.0,
+          "max_diff_vs_stage1": 0.0
+        },
+        {
+          "name": "Stage2_RowMajor_ikj",
+          "latency_ms": 31.4742,
+          "gflops": 8.5287,
+          "speedup_vs_stage1": 6.9939,
+          "max_diff_vs_stage1": 4.768372e-07
+        },
+        {
+          "name": "Stage3_CacheTiled_64x64",
+          "latency_ms": 32.3514,
+          "gflops": 8.2975,
+          "speedup_vs_stage1": 6.8043,
+          "max_diff_vs_stage1": 4.768372e-07
+        },
+        {
+          "name": "Stage4_Tiled_AVX2_FMA_4x8",
+          "latency_ms": 5.1007,
+          "gflops": 52.6272,
+          "speedup_vs_stage1": 43.1564,
+          "max_diff_vs_stage1": 4.768372e-07
+        }
+      ]
+    },
+    "assembly_audit": {
+      "global_instruction_counts": {
+        "vfmadd": 38,
+        "vmovaps": 3,
+        "vmovups": 58,
+        "vbroadcastss": 36,
+        "addss_scalar": 1,
+        "mulss_scalar": 4,
+        "distinct_ymm_regs": 14
+      },
+      "per_stage_instruction_counts": {
+        "gemm_stage1_naive_ijk": {
+          "vfmadd": 0,
+          "vmovaps": 0,
+          "vmovups": 0,
+          "vbroadcastss": 0,
+          "addss_scalar": 1,
+          "mulss_scalar": 1,
+          "distinct_ymm_regs": 0
+        },
+        "gemm_stage2_rowmajor_ikj": {
+          "vfmadd": 0,
+          "vmovaps": 0,
+          "vmovups": 0,
+          "vbroadcastss": 0,
+          "addss_scalar": 0,
+          "mulss_scalar": 0,
+          "distinct_ymm_regs": 0
+        },
+        "gemm_stage3_tiled_64x64": {
+          "vfmadd": 0,
+          "vmovaps": 0,
+          "vmovups": 0,
+          "vbroadcastss": 0,
+          "addss_scalar": 0,
+          "mulss_scalar": 0,
+          "distinct_ymm_regs": 0
+        },
+        "gemm_stage4_avx2_fma_microkernel": {
+          "vfmadd": 38,
+          "vmovaps": 3,
+          "vmovups": 36,
+          "vbroadcastss": 36,
+          "addss_scalar": 0,
+          "mulss_scalar": 0,
+          "distinct_ymm_regs": 8
+        }
+      }
+    }
+  },
+  "register_spill": {
+    "benchmark": {
+      "steps": 4000000,
+      "total_fma_flops": 1536000000.0,
+      "numerical_max_diff_1024_steps": 0.0,
+      "kernel_4_accumulators": {
+        "live_ymm_accumulators": 4,
+        "latency_ms": 20.4476,
+        "gflops": 75.1188
+      },
+      "kernel_24_accumulators": {
+        "live_ymm_accumulators": 24,
+        "latency_ms": 37.639,
+        "gflops": 40.8087
+      },
+      "spill_slowdown_factor": 1.8408,
+      "spill_throughput_loss_pct": 45.67
+    },
+    "assembly_audit": {
+      "avx2_reduction_4_accumulators": {
+        "hot_loop_line_count": 13,
+        "hot_loop_vfmadd_count": 4,
+        "hot_loop_rsp_spill_count": 0,
+        "full_fn_stack_operand_count": 4,
+        "distinct_ymm_registers_used": 8,
+        "hot_loop_spill_instruction_samples": []
+      },
+      "avx2_reduction_24_accumulators": {
+        "hot_loop_line_count": 76,
+        "hot_loop_vfmadd_count": 24,
+        "hot_loop_rsp_spill_count": 44,
+        "full_fn_stack_operand_count": 112,
+        "distinct_ymm_registers_used": 16,
+        "hot_loop_spill_instruction_samples": [
+          "vmovups\tymm3, YMMWORD PTR 320[rsp]",
+          "vmovups\tymm4, YMMWORD PTR 352[rsp]",
+          "vmovups\tymm3, YMMWORD PTR [rsp]",
+          "vmovups\tymm4, YMMWORD PTR 384[rsp]",
+          "vmovups\tYMMWORD PTR [rsp], ymm3",
+          "vmovups\tymm3, YMMWORD PTR 32[rsp]"
+        ]
+      },
+      "zero_hot_spills_for_4_acc": true,
+      "spills_forced_for_24_acc": true
+    }
+  },
+  "lockfree_spsc_and_memory_pool": {
+    "benchmark": {
+      "spsc_ring_buffer": {
+        "items_transferred": 20000000,
+        "ring_capacity": 65536,
+        "aligned_64b_acquire_release": {
+          "elapsed_ms": 260.6228,
+          "mops_per_sec": 76.7393,
+          "fifo_order_verified": true,
+          "checksum_verified": true
+        },
+        "false_shared_single_cacheline": {
+          "elapsed_ms": 324.1141,
+          "mops_per_sec": 61.7067,
+          "fifo_order_verified": true,
+          "checksum_verified": true
+        },
+        "mutex_ring_queue": {
+          "elapsed_ms": 496.5288,
+          "mops_per_sec": 40.2796,
+          "fifo_order_verified": true,
+          "checksum_verified": true
+        },
+        "speedup_aligned_vs_false_shared": 1.2436,
+        "speedup_aligned_vs_mutex": 1.9052
+      },
+      "memory_pool": {
+        "allocations": 10000000,
+        "size_classes_bytes": [
+          64,
+          128,
+          256,
+          512
+        ],
+        "thread_local_freelist_ms": 18.7463,
+        "thread_local_freelist_mops": 533.4386,
+        "standard_new_delete_ms": 241.3298,
+        "standard_new_delete_mops": 41.4371,
+        "speedup_vs_new_delete": 12.8735
+      },
+      "isa_memory_model_mapping": {
+        "producer_publish_tail": {
+          "cpp17_atomic": "tail_.store(next_tail, std::memory_order_release)",
+          "x86_64_tso_asm": "mov QWORD PTR [rcx], rdx  (Hardware TSO preserves Store->Store order; compiler barrier only)",
+          "aarch64_asm": "stlr x1, [x0]  (ARMv8 Store-Release prevents buffer[slot] store sinking past tail update)"
+        },
+        "consumer_observe_tail": {
+          "cpp17_atomic": "tail_.load(std::memory_order_acquire)",
+          "x86_64_tso_asm": "mov rax, QWORD PTR [rcx]  (Hardware TSO preserves Load->Load order; compiler barrier only)",
+          "aarch64_asm": "ldar x0, [x1]  (ARMv8 Load-Acquire prevents speculative buffer[slot] load hoisting before tail check)"
+        },
+        "seq_cst_avoided_penalty": {
+          "x86_64_seq_cst_store": "xchg / mov + lock or QWORD PTR [rsp], 0 (full store-buffer drain ~20-40 cycles avoided!)",
+          "aarch64_seq_cst": "stlr + ldar pair (dmb ish full barrier avoided when paired with relaxed local loads)"
+        }
+      }
+    },
+    "assembly_audit": {
+      "spsc_try_push_u64": {
+        "mov_count": 8,
+        "mfence_count": 0,
+        "lock_prefix_count": 0,
+        "xchg_count": 0,
+        "pure_tso_mov_verified": true
+      },
+      "spsc_try_pop_u64": {
+        "mov_count": 7,
+        "mfence_count": 0,
+        "lock_prefix_count": 0,
+        "xchg_count": 0,
+        "pure_tso_mov_verified": true
+      }
+    }
+  },
+  "fault_pc_disassembler": {
+    "mix_aic_cube_triage": {
+      "status": "VERIFIED_EXACT_MATCH",
+      "binary_name": "mix_operator_kernels.o",
+      "binary_format": "pe-x86-64",
+      "sha256": "6af43f682dbfa989be06a10746d784f50bce731965f999cefbc334a578af5cae",
+      "core_type": "AIC",
+      "symbol": {
+        "name": "_mix_aic_gemm",
+        "nm_type": "T",
+        "start_vma_hex": "0x0",
+        "end_vma_hex": "0x2e0",
+        "size_bytes": 736,
+        "instruction_count": 179
+      },
+      "normalized_fault_pc_hex": "0x109",
+      "fault_offset_hex": "0x109",
+      "faulting_instruction": {
+        "vma": 265,
+        "vma_hex": "0x109",
+        "offset_from_symbol": 265,
+        "offset_hex": "0x109",
+        "raw_bytes_hex": "c4 c2 75 b8 07",
+        "byte_length": 5,
+        "mnemonic": "vfmadd231ps",
+        "operands": "ymm0,ymm1,YMMWORD PTR [r15]",
+        "disasm_text": "vfmadd231ps ymm0,ymm1,YMMWORD PTR [r15]",
+        "source_location": "native_cpp_suite/mix_operator_kernels.cpp:25 [inlined: C:65]",
+        "is_fault_pc": true
+      },
+      "source_location": "native_cpp_suite/mix_operator_kernels.cpp:25 [inlined: C:65]",
+      "instruction_window": [
+        {
+          "vma": 246,
+          "vma_hex": "0xf6",
+          "offset_from_symbol": 246,
+          "offset_hex": "0xf6",
+          "raw_bytes_hex": "66 2e 0f 1f 84 00 00 00 00 00",
+          "byte_length": 10,
+          "mnemonic": "cs",
+          "operands": "nop WORD PTR [rax+rax*1+0x0]",
+          "disasm_text": "cs nop WORD PTR [rax+rax*1+0x0]",
+          "source_location": "native_cpp_suite/mix_operator_kernels.cpp:25 [inlined: C:849]",
+          "is_fault_pc": false
+        },
+        {
+          "vma": 256,
+          "vma_hex": "0x100",
+          "offset_from_symbol": 256,
+          "offset_hex": "0x100",
+          "raw_bytes_hex": "c4 e2 7d 18 0f",
+          "byte_length": 5,
+          "mnemonic": "vbroadcastss",
+          "operands": "ymm1,DWORD PTR [rdi]",
+          "disasm_text": "vbroadcastss ymm1,DWORD PTR [rdi]",
+          "source_location": "native_cpp_suite/mix_operator_kernels.cpp:25 [inlined: C:1274]",
+          "is_fault_pc": false
+        },
+        {
+          "vma": 261,
+          "vma_hex": "0x105",
+          "offset_from_symbol": 261,
+          "offset_hex": "0x105",
+          "raw_bytes_hex": "48 83 c7 04",
+          "byte_length": 4,
+          "mnemonic": "add",
+          "operands": "rdi,0x4",
+          "disasm_text": "add    rdi,0x4",
+          "source_location": "native_cpp_suite/mix_operator_kernels.cpp:25",
+          "is_fault_pc": false
+        },
+        {
+          "vma": 265,
+          "vma_hex": "0x109",
+          "offset_from_symbol": 265,
+          "offset_hex": "0x109",
+          "raw_bytes_hex": "c4 c2 75 b8 07",
+          "byte_length": 5,
+          "mnemonic": "vfmadd231ps",
+          "operands": "ymm0,ymm1,YMMWORD PTR [r15]",
+          "disasm_text": "vfmadd231ps ymm0,ymm1,YMMWORD PTR [r15]",
+          "source_location": "native_cpp_suite/mix_operator_kernels.cpp:25 [inlined: C:65]",
+          "is_fault_pc": true
+        },
+        {
+          "vma": 270,
+          "vma_hex": "0x10e",
+          "offset_from_symbol": 270,
+          "offset_hex": "0x10e",
+          "raw_bytes_hex": "49 01 cf",
+          "byte_length": 3,
+          "mnemonic": "add",
+          "operands": "r15,rcx",
+          "disasm_text": "add    r15,rcx",
+          "source_location": "native_cpp_suite/mix_operator_kernels.cpp:25",
+          "is_fault_pc": false
+        },
+        {
+          "vma": 273,
+          "vma_hex": "0x111",
+          "offset_from_symbol": 273,
+          "offset_hex": "0x111",
+          "raw_bytes_hex": "4c 39 d7",
+          "byte_length": 3,
+          "mnemonic": "cmp",
+          "operands": "rdi,r10",
+          "disasm_text": "cmp    rdi,r10",
+          "source_location": "native_cpp_suite/mix_operator_kernels.cpp:25",
+          "is_fault_pc": false
+        },
+        {
+          "vma": 276,
+          "vma_hex": "0x114",
+          "offset_from_symbol": 276,
+          "offset_hex": "0x114",
+          "raw_bytes_hex": "75 ea",
+          "byte_length": 2,
+          "mnemonic": "jne",
+          "operands": "100 <_mix_aic_gemm+0x100>",
+          "disasm_text": "jne    100 <_mix_aic_gemm+0x100>",
+          "source_location": "native_cpp_suite/mix_operator_kernels.cpp:25",
+          "is_fault_pc": false
+        }
+      ]
+    },
+    "mix_aiv_vector_relocated_triage": {
+      "status": "VERIFIED_EXACT_MATCH",
+      "binary_name": "mix_operator_kernels.o",
+      "binary_format": "pe-x86-64",
+      "sha256": "6af43f682dbfa989be06a10746d784f50bce731965f999cefbc334a578af5cae",
+      "core_type": "AIV",
+      "symbol": {
+        "name": "_mix_aiv_epilogue",
+        "nm_type": "T",
+        "start_vma_hex": "0x2e0",
+        "end_vma_hex": "0x400",
+        "size_bytes": 288,
+        "instruction_count": 89
+      },
+      "normalized_fault_pc_hex": "0x34f",
+      "fault_offset_hex": "0x6f",
+      "faulting_instruction": {
+        "vma": 847,
+        "vma_hex": "0x34f",
+        "offset_from_symbol": 111,
+        "offset_hex": "0x6f",
+        "raw_bytes_hex": "c5 fc 5f c1",
+        "byte_length": 4,
+        "mnemonic": "vmaxps",
+        "operands": "ymm0,ymm0,ymm1",
+        "disasm_text": "vmaxps ymm0,ymm0,ymm1",
+        "source_location": "native_cpp_suite/mix_operator_kernels.cpp:54 [inlined: C:304]",
+        "is_fault_pc": true
+      },
+      "source_location": "native_cpp_suite/mix_operator_kernels.cpp:54 [inlined: C:304]",
+      "instruction_window": [
+        {
+          "vma": 832,
+          "vma_hex": "0x340",
+          "offset_from_symbol": 96,
+          "offset_hex": "0x60",
+          "raw_bytes_hex": "c4 c1 7c 10 04 01",
+          "byte_length": 6,
+          "mnemonic": "vmovups",
+          "operands": "ymm0,YMMWORD PTR [r9+rax*1]",
+          "disasm_text": "vmovups ymm0,YMMWORD PTR [r9+rax*1]",
+          "source_location": "native_cpp_suite/mix_operator_kernels.cpp:54 [inlined: C:849]",
+          "is_fault_pc": false
+        },
+        {
+          "vma": 838,
+          "vma_hex": "0x346",
+          "offset_from_symbol": 102,
+          "offset_hex": "0x66",
+          "raw_bytes_hex": "c5 fc 58 04 01",
+          "byte_length": 5,
+          "mnemonic": "vaddps",
+          "operands": "ymm0,ymm0,YMMWORD PTR [rcx+rax*1]",
+          "disasm_text": "vaddps ymm0,ymm0,YMMWORD PTR [rcx+rax*1]",
+          "source_location": "native_cpp_suite/mix_operator_kernels.cpp:54 [inlined: C:133]",
+          "is_fault_pc": false
+        },
+        {
+          "vma": 843,
+          "vma_hex": "0x34b",
+          "offset_from_symbol": 107,
+          "offset_hex": "0x6b",
+          "raw_bytes_hex": "c5 f0 57 c9",
+          "byte_length": 4,
+          "mnemonic": "vxorps",
+          "operands": "xmm1,xmm1,xmm1",
+          "disasm_text": "vxorps xmm1,xmm1,xmm1",
+          "source_location": "native_cpp_suite/mix_operator_kernels.cpp:54 [inlined: C:304]",
+          "is_fault_pc": false
+        },
+        {
+          "vma": 847,
+          "vma_hex": "0x34f",
+          "offset_from_symbol": 111,
+          "offset_hex": "0x6f",
+          "raw_bytes_hex": "c5 fc 5f c1",
+          "byte_length": 4,
+          "mnemonic": "vmaxps",
+          "operands": "ymm0,ymm0,ymm1",
+          "disasm_text": "vmaxps ymm0,ymm0,ymm1",
+          "source_location": "native_cpp_suite/mix_operator_kernels.cpp:54 [inlined: C:304]",
+          "is_fault_pc": true
+        },
+        {
+          "vma": 851,
+          "vma_hex": "0x353",
+          "offset_from_symbol": 115,
+          "offset_hex": "0x73",
+          "raw_bytes_hex": "c5 fc 59 c2",
+          "byte_length": 4,
+          "mnemonic": "vmulps",
+          "operands": "ymm0,ymm0,ymm2",
+          "disasm_text": "vmulps ymm0,ymm0,ymm2",
+          "source_location": "native_cpp_suite/mix_operator_kernels.cpp:54 [inlined: C:304]",
+          "is_fault_pc": false
+        },
+        {
+          "vma": 855,
+          "vma_hex": "0x357",
+          "offset_from_symbol": 119,
+          "offset_hex": "0x77",
+          "raw_bytes_hex": "c4 c1 7c 11 04 00",
+          "byte_length": 6,
+          "mnemonic": "vmovups",
+          "operands": "YMMWORD PTR [r8+rax*1],ymm0",
+          "disasm_text": "vmovups YMMWORD PTR [r8+rax*1],ymm0",
+          "source_location": "native_cpp_suite/mix_operator_kernels.cpp:54 [inlined: C:855]",
+          "is_fault_pc": false
+        },
+        {
+          "vma": 861,
+          "vma_hex": "0x35d",
+          "offset_from_symbol": 125,
+          "offset_hex": "0x7d",
+          "raw_bytes_hex": "48 83 c0 20",
+          "byte_length": 4,
+          "mnemonic": "add",
+          "operands": "rax,0x20",
+          "disasm_text": "add    rax,0x20",
+          "source_location": "native_cpp_suite/mix_operator_kernels.cpp:54",
+          "is_fault_pc": false
+        }
+      ]
+    },
+    "gemm_stage4_exe_triage": {
+      "status": "VERIFIED_EXACT_MATCH",
+      "binary_name": "gemm_4stage_bench.exe",
+      "binary_format": "pei-x86-64",
+      "sha256": "5d9af061b42bf7a8d5a4788c3d0082cb19c95e3b82e9addc868267d2ef7e6dff",
+      "core_type": null,
+      "symbol": {
+        "name": "gemm_stage4_avx2_fma_microkernel",
+        "nm_type": "T",
+        "start_vma_hex": "0x140001d70",
+        "end_vma_hex": "0x140002f90",
+        "size_bytes": 4640,
+        "instruction_count": 890
+      },
+      "normalized_fault_pc_hex": "0x1400022cc",
+      "fault_offset_hex": "0x55c",
+      "faulting_instruction": {
+        "vma": 5368718028,
+        "vma_hex": "0x1400022cc",
+        "offset_from_symbol": 1372,
+        "offset_hex": "0x55c",
+        "raw_bytes_hex": "c4 e2 55 b8 e0",
+        "byte_length": 5,
+        "mnemonic": "vfmadd231ps",
+        "operands": "ymm4,ymm5,ymm0",
+        "disasm_text": "vfmadd231ps ymm4,ymm5,ymm0",
+        "source_location": "native_cpp_suite/gemm_4stage_bench.cpp:179 [inlined: C:65]",
+        "is_fault_pc": true
+      },
+      "source_location": "native_cpp_suite/gemm_4stage_bench.cpp:179 [inlined: C:65]",
+      "instruction_window": [
+        {
+          "vma": 5368718016,
+          "vma_hex": "0x1400022c0",
+          "offset_from_symbol": 1360,
+          "offset_hex": "0x550",
+          "raw_bytes_hex": "c5 fc 10 02",
+          "byte_length": 4,
+          "mnemonic": "vmovups",
+          "operands": "ymm0,YMMWORD PTR [rdx]",
+          "disasm_text": "vmovups ymm0,YMMWORD PTR [rdx]",
+          "source_location": "native_cpp_suite/gemm_4stage_bench.cpp:179 [inlined: C:849]",
+          "is_fault_pc": false
+        },
+        {
+          "vma": 5368718020,
+          "vma_hex": "0x1400022c4",
+          "offset_from_symbol": 1364,
+          "offset_hex": "0x554",
+          "raw_bytes_hex": "c4 e2 7d 18 28",
+          "byte_length": 5,
+          "mnemonic": "vbroadcastss",
+          "operands": "ymm5,DWORD PTR [rax]",
+          "disasm_text": "vbroadcastss ymm5,DWORD PTR [rax]",
+          "source_location": "native_cpp_suite/gemm_4stage_bench.cpp:179 [inlined: C:1274]",
+          "is_fault_pc": false
+        },
+        {
+          "vma": 5368718025,
+          "vma_hex": "0x1400022c9",
+          "offset_from_symbol": 1369,
+          "offset_hex": "0x559",
+          "raw_bytes_hex": "4c 01 f2",
+          "byte_length": 3,
+          "mnemonic": "add",
+          "operands": "rdx,r14",
+          "disasm_text": "add    rdx,r14",
+          "source_location": "native_cpp_suite/gemm_4stage_bench.cpp:179",
+          "is_fault_pc": false
+        },
+        {
+          "vma": 5368718028,
+          "vma_hex": "0x1400022cc",
+          "offset_from_symbol": 1372,
+          "offset_hex": "0x55c",
+          "raw_bytes_hex": "c4 e2 55 b8 e0",
+          "byte_length": 5,
+          "mnemonic": "vfmadd231ps",
+          "operands": "ymm4,ymm5,ymm0",
+          "disasm_text": "vfmadd231ps ymm4,ymm5,ymm0",
+          "source_location": "native_cpp_suite/gemm_4stage_bench.cpp:179 [inlined: C:65]",
+          "is_fault_pc": true
+        },
+        {
+          "vma": 5368718033,
+          "vma_hex": "0x1400022d1",
+          "offset_from_symbol": 1377,
+          "offset_hex": "0x561",
+          "raw_bytes_hex": "c4 a2 7d 18 2c 98",
+          "byte_length": 6,
+          "mnemonic": "vbroadcastss",
+          "operands": "ymm5,DWORD PTR [rax+r11*4]",
+          "disasm_text": "vbroadcastss ymm5,DWORD PTR [rax+r11*4]",
+          "source_location": "native_cpp_suite/gemm_4stage_bench.cpp:179 [inlined: C:1274]",
+          "is_fault_pc": false
+        },
+        {
+          "vma": 5368718039,
+          "vma_hex": "0x1400022d7",
+          "offset_from_symbol": 1383,
+          "offset_hex": "0x567",
+          "raw_bytes_hex": "c4 e2 55 b8 d8",
+          "byte_length": 5,
+          "mnemonic": "vfmadd231ps",
+          "operands": "ymm3,ymm5,ymm0",
+          "disasm_text": "vfmadd231ps ymm3,ymm5,ymm0",
+          "source_location": "native_cpp_suite/gemm_4stage_bench.cpp:179 [inlined: C:65]",
+          "is_fault_pc": false
+        },
+        {
+          "vma": 5368718044,
+          "vma_hex": "0x1400022dc",
+          "offset_from_symbol": 1388,
+          "offset_hex": "0x56c",
+          "raw_bytes_hex": "c4 a2 7d 18 2c 90",
+          "byte_length": 6,
+          "mnemonic": "vbroadcastss",
+          "operands": "ymm5,DWORD PTR [rax+r10*4]",
+          "disasm_text": "vbroadcastss ymm5,DWORD PTR [rax+r10*4]",
+          "source_location": "native_cpp_suite/gemm_4stage_bench.cpp:179 [inlined: C:1274]",
+          "is_fault_pc": false
+        }
+      ]
+    },
+    "fail_closed_gates": {
+      "sha256_mismatch_rejected": true,
+      "out_of_bounds_vma_rejected": true,
+      "mix_subcore_mismatch_rejected": true,
+      "mid_instruction_unaligned_pc_rejected": true
+    }
+  }
+}

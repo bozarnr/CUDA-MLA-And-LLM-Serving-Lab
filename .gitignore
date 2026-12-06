@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+
+# Compiled Native Binaries & Assembly Outputs (rebuilt via scripts/build_native.py)
+cuda_native_kernels/native_cpp_suite/build/
+*.exe
+*.dll
+*.so
+*.dylib
+*.o
+*.obj
+*.s
+*.out
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

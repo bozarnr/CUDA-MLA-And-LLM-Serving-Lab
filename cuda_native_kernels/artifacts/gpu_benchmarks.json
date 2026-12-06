@@ -1,0 +1,1163 @@
+{
+  "hardware": {
+    "device_name": "NVIDIA GeForce RTX 5070 Ti Laptop GPU",
+    "compute_capability": "12.0",
+    "sm_count": 46,
+    "total_vram_mb": 12226.56,
+    "l2_cache_mb": 36.0,
+    "pytorch_version": "2.11.0+cu128",
+    "cuda_runtime_version": "12.8"
+  },
+  "elapsed_seconds": 36.788,
+  "experiment_a_attention": {
+    "config": {
+      "d_model": 4096,
+      "batch_size": 1,
+      "dtype": "bfloat16",
+      "context_lengths": [
+        1024,
+        2048,
+        4096,
+        8192
+      ],
+      "timing_protocol": {
+        "method": "Interleaved torch.cuda.Event(enable_timing=True)",
+        "warmups": 20,
+        "randomized_blocks": 5,
+        "reps_per_block": 30,
+        "total_timed_reps_per_point": 150
+      },
+      "architecture_specs": {
+        "MHA": "32 Q heads, 32 KV heads, head_dim=128",
+        "GQA-4": "32 Q heads, 8 KV heads (group=4), head_dim=128",
+        "GQA-8": "32 Q heads, 4 KV heads (group=8), head_dim=128",
+        "MLA": "32 Q heads, compressed c_KV=512 (d_model/8) + decoupled k_pe=64, Weight-Absorbed Decode"
+      }
+    },
+    "results": [
+      {
+        "context_length": 1024,
+        "batch_size": 1,
+        "architectures": {
+          "MHA": {
+            "kv_cache_bytes": 16777216,
+            "kv_cache_mb": 16.0,
+            "kv_compression_vs_mha": 1.0,
+            "model_param_mb": 128.0,
+            "prefill_latency_ms": 3.5786,
+            "prefill_mean_ms": 3.60419,
+            "prefill_std_ms": 0.21003,
+            "decode_latency_ms": 0.5088,
+            "decode_mean_ms": 0.49989,
+            "decode_std_ms": 0.01695,
+            "effective_hbm_bw_gbps": 296.8,
+            "kv_only_stream_gbps": 32.97,
+            "prefill_sanity": {
+              "is_finite": true,
+              "l2_norm": 2.8844,
+              "rms": 0.001408
+            },
+            "decode_sanity": {
+              "is_finite": true,
+              "l2_norm": 0.0322,
+              "rms": 0.000503
+            },
+            "decode_speedup_vs_mha": 1.0
+          },
+          "GQA-4": {
+            "kv_cache_bytes": 4194304,
+            "kv_cache_mb": 4.0,
+            "kv_compression_vs_mha": 4.0,
+            "model_param_mb": 80.0,
+            "prefill_latency_ms": 2.70356,
+            "prefill_mean_ms": 2.68932,
+            "prefill_std_ms": 0.16181,
+            "decode_latency_ms": 0.52136,
+            "decode_mean_ms": 0.527,
+            "decode_std_ms": 0.0196,
+            "effective_hbm_bw_gbps": 168.97,
+            "kv_only_stream_gbps": 8.04,
+            "prefill_sanity": {
+              "is_finite": true,
+              "l2_norm": 2.9501,
+              "rms": 0.00144
+            },
+            "decode_sanity": {
+              "is_finite": true,
+              "l2_norm": 0.0339,
+              "rms": 0.00053
+            },
+            "decode_speedup_vs_mha": 0.9759
+          },
+          "GQA-8": {
+            "kv_cache_bytes": 2097152,
+            "kv_cache_mb": 2.0,
+            "kv_compression_vs_mha": 8.0,
+            "model_param_mb": 72.0,
+            "prefill_latency_ms": 2.28588,
+            "prefill_mean_ms": 2.29117,
+            "prefill_std_ms": 0.0457,
+            "decode_latency_ms": 0.52465,
+            "decode_mean_ms": 0.51928,
+            "decode_std_ms": 0.01826,
+            "effective_hbm_bw_gbps": 147.93,
+            "kv_only_stream_gbps": 4.0,
+            "prefill_sanity": {
+              "is_finite": true,
+              "l2_norm": 2.9468,
+              "rms": 0.001439
+            },
+            "decode_sanity": {
+              "is_finite": true,
+              "l2_norm": 0.0324,
+              "rms": 0.000507
+            },
+            "decode_speedup_vs_mha": 0.9698
+          },
+          "MLA": {
+            "kv_cache_bytes": 1179648,
+            "kv_cache_mb": 1.125,
+            "kv_compression_vs_mha": 14.2222,
+            "model_param_mb": 74.501,
+            "prefill_latency_ms": 2.44047,
+            "prefill_mean_ms": 2.4021,
+            "prefill_std_ms": 0.06805,
+            "decode_latency_ms": 0.63894,
+            "decode_mean_ms": 0.64443,
+            "decode_std_ms": 0.0321,
+            "effective_hbm_bw_gbps": 124.14,
+            "kv_only_stream_gbps": 1.85,
+            "prefill_sanity": {
+              "is_finite": true,
+              "l2_norm": 101.1827,
+              "rms": 0.049406
+            },
+            "decode_sanity": {
+              "is_finite": true,
+              "l2_norm": 1.1688,
+              "rms": 0.018263
+            },
+            "c_kv_latent_only_mb": 1.0,
+            "decode_speedup_vs_mha": 0.7963
+          }
+        }
+      },
+      {
+        "context_length": 2048,
+        "batch_size": 1,
+        "architectures": {
+          "MHA": {
+            "kv_cache_bytes": 33554432,
+            "kv_cache_mb": 32.0,
+            "kv_compression_vs_mha": 1.0,
+            "model_param_mb": 128.0,
+            "prefill_latency_ms": 7.86067,
+            "prefill_mean_ms": 7.96308,
+            "prefill_std_ms": 0.24735,
+            "decode_latency_ms": 0.48795,
+            "decode_mean_ms": 0.49988,
+            "decode_std_ms": 0.04897,
+            "effective_hbm_bw_gbps": 343.86,
+            "kv_only_stream_gbps": 68.77,
+            "prefill_sanity": {
+              "is_finite": true,
+              "l2_norm": 3.0221,
+              "rms": 0.001043
+            },
+            "decode_sanity": {
+              "is_finite": true,
+              "l2_norm": 0.0229,
+              "rms": 0.000358
+            },
+            "decode_speedup_vs_mha": 1.0
+          },
+          "GQA-4": {
+            "kv_cache_bytes": 8388608,
+            "kv_cache_mb": 8.0,
+            "kv_compression_vs_mha": 4.0,
+            "model_param_mb": 80.0,
+            "prefill_latency_ms": 5.51744,
+            "prefill_mean_ms": 5.53138,
+            "prefill_std_ms": 0.09777,
+            "decode_latency_ms": 0.49608,
+            "decode_mean_ms": 0.50225,
+            "decode_std_ms": 0.01308,
+            "effective_hbm_bw_gbps": 186.04,
+            "kv_only_stream_gbps": 16.91,
+            "prefill_sanity": {
+              "is_finite": true,
+              "l2_norm": 3.0154,
+              "rms": 0.001041
+            },
+            "decode_sanity": {
+              "is_finite": true,
+              "l2_norm": 0.0235,
+              "rms": 0.000367
+            },
+            "decode_speedup_vs_mha": 0.9836
+          },
+          "GQA-8": {
+            "kv_cache_bytes": 4194304,
+            "kv_cache_mb": 4.0,
+            "kv_compression_vs_mha": 8.0,
+            "model_param_mb": 72.0,
+            "prefill_latency_ms": 5.20022,
+            "prefill_mean_ms": 5.27428,
+            "prefill_std_ms": 0.18335,
+            "decode_latency_ms": 0.51649,
+            "decode_mean_ms": 0.516,
+            "decode_std_ms": 0.0417,
+            "effective_hbm_bw_gbps": 154.33,
+            "kv_only_stream_gbps": 8.12,
+            "prefill_sanity": {
+              "is_finite": true,
+              "l2_norm": 2.9978,
+              "rms": 0.001035
+            },
+            "decode_sanity": {
+              "is_finite": true,
+              "l2_norm": 0.0235,
+              "rms": 0.000368
+            },
+            "decode_speedup_vs_mha": 0.9447
+          },
+          "MLA": {
+            "kv_cache_bytes": 2359296,
+            "kv_cache_mb": 2.25,
+            "kv_compression_vs_mha": 14.2222,
+            "model_param_mb": 74.501,
+            "prefill_latency_ms": 5.21574,
+            "prefill_mean_ms": 5.30896,
+            "prefill_std_ms": 0.14222,
+            "decode_latency_ms": 0.65457,
+            "decode_mean_ms": 0.65147,
+            "decode_std_ms": 0.02914,
+            "effective_hbm_bw_gbps": 122.97,
+            "kv_only_stream_gbps": 3.6,
+            "prefill_sanity": {
+              "is_finite": true,
+              "l2_norm": 104.0802,
+              "rms": 0.035935
+            },
+            "decode_sanity": {
+              "is_finite": true,
+              "l2_norm": 0.8007,
+              "rms": 0.012511
+            },
+            "c_kv_latent_only_mb": 2.0,
+            "decode_speedup_vs_mha": 0.7455
+          }
+        }
+      },
+      {
+        "context_length": 4096,
+        "batch_size": 1,
+        "architectures": {
+          "MHA": {
+            "kv_cache_bytes": 67108864,
+            "kv_cache_mb": 64.0,
+            "kv_compression_vs_mha": 1.0,
+            "model_param_mb": 128.0,
+            "prefill_latency_ms": 18.28647,
+            "prefill_mean_ms": 18.30949,
+            "prefill_std_ms": 0.09922,
+            "decode_latency_ms": 0.49801,
+            "decode_mean_ms": 0.50837,
+            "decode_std_ms": 0.02256,
+            "effective_hbm_bw_gbps": 404.3,
+            "kv_only_stream_gbps": 134.75,
+            "prefill_sanity": {
+              "is_finite": true,
+              "l2_norm": 3.1588,
+              "rms": 0.000771
+            },
+            "decode_sanity": {
+              "is_finite": true,
+              "l2_norm": 0.0163,
+              "rms": 0.000254
+            },
+            "decode_speedup_vs_mha": 1.0
+          },
+          "GQA-4": {
+            "kv_cache_bytes": 16777216,
+            "kv_cache_mb": 16.0,
+            "kv_compression_vs_mha": 4.0,
+            "model_param_mb": 80.0,
+            "prefill_latency_ms": 13.99359,
+            "prefill_mean_ms": 14.04752,
+            "prefill_std_ms": 0.22561,
+            "decode_latency_ms": 0.49515,
+            "decode_mean_ms": 0.50149,
+            "decode_std_ms": 0.01862,
+            "effective_hbm_bw_gbps": 203.33,
+            "kv_only_stream_gbps": 33.88,
+            "prefill_sanity": {
+              "is_finite": true,
+              "l2_norm": 3.1647,
+              "rms": 0.000773
+            },
+            "decode_sanity": {
+              "is_finite": true,
+              "l2_norm": 0.016,
+              "rms": 0.000249
+            },
+            "decode_speedup_vs_mha": 1.0058
+          },
+          "GQA-8": {
+            "kv_cache_bytes": 8388608,
+            "kv_cache_mb": 8.0,
+            "kv_compression_vs_mha": 8.0,
+            "model_param_mb": 72.0,
+            "prefill_latency_ms": 13.23204,
+            "prefill_mean_ms": 13.26705,
+            "prefill_std_ms": 0.18658,
+            "decode_latency_ms": 0.50323,
+            "decode_mean_ms": 0.50092,
+            "decode_std_ms": 0.00653,
+            "effective_hbm_bw_gbps": 166.73,
+            "kv_only_stream_gbps": 16.67,
+            "prefill_sanity": {
+              "is_finite": true,
+              "l2_norm": 3.2175,
+              "rms": 0.000786
+            },
+            "decode_sanity": {
+              "is_finite": true,
+              "l2_norm": 0.0158,
+              "rms": 0.000247
+            },
+            "decode_speedup_vs_mha": 0.9896
+          },
+          "MLA": {
+            "kv_cache_bytes": 4718592,
+            "kv_cache_mb": 4.5,
+            "kv_compression_vs_mha": 14.2222,
+            "model_param_mb": 74.501,
+            "prefill_latency_ms": 13.39182,
+            "prefill_mean_ms": 13.52879,
+            "prefill_std_ms": 0.32901,
+            "decode_latency_ms": 0.64595,
+            "decode_mean_ms": 0.64061,
+            "decode_std_ms": 0.02177,
+            "effective_hbm_bw_gbps": 128.27,
+            "kv_only_stream_gbps": 7.3,
+            "prefill_sanity": {
+              "is_finite": true,
+              "l2_norm": 109.0249,
+              "rms": 0.026617
+            },
+            "decode_sanity": {
+              "is_finite": true,
+              "l2_norm": 0.5465,
+              "rms": 0.008539
+            },
+            "c_kv_latent_only_mb": 4.0,
+            "decode_speedup_vs_mha": 0.771
+          }
+        }
+      },
+      {
+        "context_length": 8192,
+        "batch_size": 1,
+        "architectures": {
+          "MHA": {
+            "kv_cache_bytes": 134217728,
+            "kv_cache_mb": 128.0,
+            "kv_compression_vs_mha": 1.0,
+            "model_param_mb": 128.0,
+            "prefill_latency_ms": 49.86817,
+            "prefill_mean_ms": 49.79075,
+            "prefill_std_ms": 0.21448,
+            "decode_latency_ms": 0.65323,
+            "decode_mean_ms": 0.65329,
+            "decode_std_ms": 0.01137,
+            "effective_hbm_bw_gbps": 410.96,
+            "kv_only_stream_gbps": 205.47,
+            "prefill_sanity": {
+              "is_finite": true,
+              "l2_norm": 3.2615,
+              "rms": 0.000563
+            },
+            "decode_sanity": {
+              "is_finite": true,
+              "l2_norm": 0.0114,
+              "rms": 0.000178
+            },
+            "decode_speedup_vs_mha": 1.0
+          },
+          "GQA-4": {
+            "kv_cache_bytes": 33554432,
+            "kv_cache_mb": 32.0,
+            "kv_compression_vs_mha": 4.0,
+            "model_param_mb": 80.0,
+            "prefill_latency_ms": 40.61057,
+            "prefill_mean_ms": 40.46074,
+            "prefill_std_ms": 0.34509,
+            "decode_latency_ms": 0.52235,
+            "decode_mean_ms": 0.51597,
+            "decode_std_ms": 0.02264,
+            "effective_hbm_bw_gbps": 224.86,
+            "kv_only_stream_gbps": 64.24,
+            "prefill_sanity": {
+              "is_finite": true,
+              "l2_norm": 3.268,
+              "rms": 0.000564
+            },
+            "decode_sanity": {
+              "is_finite": true,
+              "l2_norm": 0.0116,
+              "rms": 0.000181
+            },
+            "decode_speedup_vs_mha": 1.2506
+          },
+          "GQA-8": {
+            "kv_cache_bytes": 16777216,
+            "kv_cache_mb": 16.0,
+            "kv_compression_vs_mha": 8.0,
+            "model_param_mb": 72.0,
+            "prefill_latency_ms": 38.78165,
+            "prefill_mean_ms": 38.86195,
+            "prefill_std_ms": 0.29719,
+            "decode_latency_ms": 0.53531,
+            "decode_mean_ms": 0.52256,
+            "decode_std_ms": 0.03389,
+            "effective_hbm_bw_gbps": 172.41,
+            "kv_only_stream_gbps": 31.34,
+            "prefill_sanity": {
+              "is_finite": true,
+              "l2_norm": 3.293,
+              "rms": 0.000568
+            },
+            "decode_sanity": {
+              "is_finite": true,
+              "l2_norm": 0.0123,
+              "rms": 0.000193
+            },
+            "decode_speedup_vs_mha": 1.2203
+          },
+          "MLA": {
+            "kv_cache_bytes": 9437184,
+            "kv_cache_mb": 9.0,
+            "kv_compression_vs_mha": 14.2222,
+            "model_param_mb": 74.501,
+            "prefill_latency_ms": 39.35654,
+            "prefill_mean_ms": 39.29617,
+            "prefill_std_ms": 0.22516,
+            "decode_latency_ms": 0.66429,
+            "decode_mean_ms": 0.66665,
+            "decode_std_ms": 0.04227,
+            "effective_hbm_bw_gbps": 131.83,
+            "kv_only_stream_gbps": 14.21,
+            "prefill_sanity": {
+              "is_finite": true,
+              "l2_norm": 114.0157,
+              "rms": 0.019683
+            },
+            "decode_sanity": {
+              "is_finite": true,
+              "l2_norm": 0.4399,
+              "rms": 0.006873
+            },
+            "c_kv_latent_only_mb": 8.0,
+            "decode_speedup_vs_mha": 0.9834
+          }
+        }
+      }
+    ]
+  },
+  "experiment_b_precision_and_dispatch": {
+    "config": {
+      "num_shapes": 8,
+      "fp32_allow_tf32": false,
+      "ground_truth_oracle": "torch.float64 on CUDA",
+      "ozaki_scheme": "3-pass error-free BF16 split (hi@hi + hi@lo + lo@hi) with cublasGemmEx FP32 out_dtype",
+      "timing_protocol": {
+        "warmups": 15,
+        "randomized_blocks": 4,
+        "reps_per_block": 25
+      }
+    },
+    "shapes": [
+      {
+        "shape_name": "Decode_16_DownProj",
+        "category": "Decode",
+        "M": 16,
+        "N": 4096,
+        "K": 8192,
+        "flops_gflops": 1.0737,
+        "arithmetic_intensity_bf16_flops_per_byte": 15.91,
+        "precision_modes": {
+          "FP32_IEEE": {
+            "latency_ms": 0.57439,
+            "mean_ms": 0.57971,
+            "std_ms": 0.02838,
+            "effective_tflops": 1.869,
+            "max_abs_err": 7.315821592968064e-07,
+            "mean_abs_err": 1.1879560840558522e-07,
+            "rel_l2_err": 1.5038692224521232e-07,
+            "satisfies_atol_1e4": true
+          },
+          "BF16_TensorCore": {
+            "latency_ms": 0.13802,
+            "mean_ms": 0.14214,
+            "std_ms": 0.01382,
+            "effective_tflops": 7.78,
+            "max_abs_err": 0.013939292243815071,
+            "mean_abs_err": 0.002261488385249674,
+            "rel_l2_err": 0.0028599734261088735,
+            "satisfies_atol_1e4": false
+          },
+          "Ozaki_bf16x3_Dynamic": {
+            "latency_ms": 2.37348,
+            "mean_ms": 2.42592,
+            "std_ms": 0.23132,
+            "effective_tflops": 0.452,
+            "max_abs_err": 4.4204090189570167e-05,
+            "mean_abs_err": 8.016356990202538e-06,
+            "rel_l2_err": 1.0132382278136293e-05,
+            "satisfies_atol_1e4": true,
+            "hardware_bf16_tc_tflops": 1.357
+          },
+          "Ozaki_bf16x3_PreSplitW": {
+            "latency_ms": 0.44982,
+            "mean_ms": 0.4497,
+            "std_ms": 0.04818,
+            "effective_tflops": 2.387,
+            "max_abs_err": 4.4204090189570167e-05,
+            "mean_abs_err": 8.016356990202538e-06,
+            "rel_l2_err": 1.0132382278136293e-05,
+            "satisfies_atol_1e4": true,
+            "hardware_bf16_tc_tflops": 7.161
+          },
+          "INT8_SymWeight": {
+            "latency_ms": 0.24109,
+            "mean_ms": 0.24119,
+            "std_ms": 0.01659,
+            "effective_tflops": 4.454,
+            "max_abs_err": 0.05353396720865611,
+            "mean_abs_err": 0.01021220310697072,
+            "rel_l2_err": 0.012770996869925633,
+            "satisfies_atol_1e4": false
+          }
+        },
+        "ozaki_vs_bf16_max_err_reduction_x": 315.34,
+        "ozaki_presplit_speedup_vs_fp32": 1.277,
+        "dispatch_strategies": {
+          "Direct_TN": {
+            "latency_ms": 0.15705,
+            "tflops": 6.837
+          },
+          "ContigCopy_NN": {
+            "latency_ms": 0.978,
+            "tflops": 1.098
+          },
+          "SplitK4_Batched": {
+            "latency_ms": 0.17268,
+            "tflops": 6.218
+          },
+          "Prepacked_NN": {
+            "latency_ms": 0.15372,
+            "tflops": 6.985
+          }
+        },
+        "optimal_dispatch_strategy": "Prepacked_NN",
+        "optimal_speedup_vs_runtime_copy": 6.362
+      },
+      {
+        "shape_name": "Decode_32_GQA_QKV",
+        "category": "Decode",
+        "M": 32,
+        "N": 6144,
+        "K": 4096,
+        "flops_gflops": 1.6106,
+        "arithmetic_intensity_bf16_flops_per_byte": 31.59,
+        "precision_modes": {
+          "FP32_IEEE": {
+            "latency_ms": 0.31598,
+            "mean_ms": 0.31659,
+            "std_ms": 0.00243,
+            "effective_tflops": 5.097,
+            "max_abs_err": 3.696170690847822e-06,
+            "mean_abs_err": 4.3926967403493156e-07,
+            "rel_l2_err": 5.711617305325741e-07,
+            "satisfies_atol_1e4": true
+          },
+          "BF16_TensorCore": {
+            "latency_ms": 0.23118,
+            "mean_ms": 0.23173,
+            "std_ms": 0.00506,
+            "effective_tflops": 6.967,
+            "max_abs_err": 0.020359796690645915,
+            "mean_abs_err": 0.0022654769222915355,
+            "rel_l2_err": 0.002875074931410071,
+            "satisfies_atol_1e4": false
+          },
+          "Ozaki_bf16x3_Dynamic": {
+            "latency_ms": 2.40172,
+            "mean_ms": 2.39971,
+            "std_ms": 0.01014,
+            "effective_tflops": 0.671,
+            "max_abs_err": 3.0398536374320884e-05,
+            "mean_abs_err": 4.972048428500021e-06,
+            "rel_l2_err": 6.264656759103888e-06,
+            "satisfies_atol_1e4": true,
+            "hardware_bf16_tc_tflops": 2.012
+          },
+          "Ozaki_bf16x3_PreSplitW": {
+            "latency_ms": 0.72557,
+            "mean_ms": 0.72405,
+            "std_ms": 0.0093,
+            "effective_tflops": 2.22,
+            "max_abs_err": 3.0398536374320884e-05,
+            "mean_abs_err": 4.972048428500021e-06,
+            "rel_l2_err": 6.264656759103888e-06,
+            "satisfies_atol_1e4": true,
+            "hardware_bf16_tc_tflops": 6.659
+          },
+          "INT8_SymWeight": {
+            "latency_ms": 0.19127,
+            "mean_ms": 0.18967,
+            "std_ms": 0.00962,
+            "effective_tflops": 8.421,
+            "max_abs_err": 0.05986123905332452,
+            "mean_abs_err": 0.009831488098972031,
+            "rel_l2_err": 0.012320975514982754,
+            "satisfies_atol_1e4": false
+          }
+        },
+        "ozaki_vs_bf16_max_err_reduction_x": 669.76,
+        "ozaki_presplit_speedup_vs_fp32": 0.435,
+        "dispatch_strategies": {
+          "Direct_TN": {
+            "latency_ms": 0.22352,
+            "tflops": 7.206
+          },
+          "ContigCopy_NN": {
+            "latency_ms": 0.83655,
+            "tflops": 1.925
+          },
+          "SplitK4_Batched": {
+            "latency_ms": 0.13733,
+            "tflops": 11.728
+          },
+          "Prepacked_NN": {
+            "latency_ms": 0.22166,
+            "tflops": 7.266
+          }
+        },
+        "optimal_dispatch_strategy": "SplitK4_Batched",
+        "optimal_speedup_vs_runtime_copy": 6.092
+      },
+      {
+        "shape_name": "Decode_64_SwiGLU_GateUp",
+        "category": "Decode",
+        "M": 64,
+        "N": 11008,
+        "K": 4096,
+        "flops_gflops": 5.7714,
+        "arithmetic_intensity_bf16_flops_per_byte": 62.66,
+        "precision_modes": {
+          "FP32_IEEE": {
+            "latency_ms": 0.5503,
+            "mean_ms": 0.55681,
+            "std_ms": 0.01361,
+            "effective_tflops": 10.488,
+            "max_abs_err": 4.53927505117413e-06,
+            "mean_abs_err": 4.394681086683319e-07,
+            "rel_l2_err": 5.748265922462277e-07,
+            "satisfies_atol_1e4": true
+          },
+          "BF16_TensorCore": {
+            "latency_ms": 0.4402,
+            "mean_ms": 0.44177,
+            "std_ms": 0.01627,
+            "effective_tflops": 13.111,
+            "max_abs_err": 0.01718668398130241,
+            "mean_abs_err": 0.0022645214688075117,
+            "rel_l2_err": 0.0028837363792327216,
+            "satisfies_atol_1e4": false
+          },
+          "Ozaki_bf16x3_Dynamic": {
+            "latency_ms": 4.3042,
+            "mean_ms": 4.32958,
+            "std_ms": 0.05257,
+            "effective_tflops": 1.341,
+            "max_abs_err": 3.345894360995416e-05,
+            "mean_abs_err": 4.9543352235006555e-06,
+            "rel_l2_err": 6.265353557239504e-06,
+            "satisfies_atol_1e4": true,
+            "hardware_bf16_tc_tflops": 4.023
+          },
+          "Ozaki_bf16x3_PreSplitW": {
+            "latency_ms": 1.34955,
+            "mean_ms": 1.37696,
+            "std_ms": 0.05772,
+            "effective_tflops": 4.277,
+            "max_abs_err": 3.345894360995416e-05,
+            "mean_abs_err": 4.9543352235006555e-06,
+            "rel_l2_err": 6.265353557239504e-06,
+            "satisfies_atol_1e4": true,
+            "hardware_bf16_tc_tflops": 12.83
+          },
+          "INT8_SymWeight": {
+            "latency_ms": 0.21574,
+            "mean_ms": 0.22571,
+            "std_ms": 0.02376,
+            "effective_tflops": 26.751,
+            "max_abs_err": 0.0668029922847827,
+            "mean_abs_err": 0.009795956874865284,
+            "rel_l2_err": 0.01232774538577945,
+            "satisfies_atol_1e4": false
+          }
+        },
+        "ozaki_vs_bf16_max_err_reduction_x": 513.66,
+        "ozaki_presplit_speedup_vs_fp32": 0.408,
+        "dispatch_strategies": {
+          "Direct_TN": {
+            "latency_ms": 0.45892,
+            "tflops": 12.576
+          },
+          "ContigCopy_NN": {
+            "latency_ms": 1.63231,
+            "tflops": 3.536
+          },
+          "SplitK4_Batched": {
+            "latency_ms": 0.23666,
+            "tflops": 24.387
+          },
+          "Prepacked_NN": {
+            "latency_ms": 0.46021,
+            "tflops": 12.541
+          }
+        },
+        "optimal_dispatch_strategy": "SplitK4_Batched",
+        "optimal_speedup_vs_runtime_copy": 6.897
+      },
+      {
+        "shape_name": "MoE_Grouped_128_Expert",
+        "category": "MoE_Grouped",
+        "M": 128,
+        "N": 2048,
+        "K": 4096,
+        "flops_gflops": 2.1475,
+        "arithmetic_intensity_bf16_flops_per_byte": 117.03,
+        "precision_modes": {
+          "FP32_IEEE": {
+            "latency_ms": 0.19288,
+            "mean_ms": 0.19066,
+            "std_ms": 0.00765,
+            "effective_tflops": 11.134,
+            "max_abs_err": 1.7732136794457176e-06,
+            "mean_abs_err": 2.3460164096367274e-07,
+            "rel_l2_err": 2.9680864951699825e-07,
+            "satisfies_atol_1e4": true
+          },
+          "BF16_TensorCore": {
+            "latency_ms": 0.0638,
+            "mean_ms": 0.0637,
+            "std_ms": 0.00073,
+            "effective_tflops": 33.66,
+            "max_abs_err": 0.022567564283144215,
+            "mean_abs_err": 0.002632321603589922,
+            "rel_l2_err": 0.0033894596407388566,
+            "satisfies_atol_1e4": false
+          },
+          "Ozaki_bf16x3_Dynamic": {
+            "latency_ms": 0.85462,
+            "mean_ms": 0.82614,
+            "std_ms": 0.06242,
+            "effective_tflops": 2.513,
+            "max_abs_err": 2.257433806152065e-05,
+            "mean_abs_err": 3.9217378225242484e-06,
+            "rel_l2_err": 4.908299776206792e-06,
+            "satisfies_atol_1e4": true,
+            "hardware_bf16_tc_tflops": 7.538
+          },
+          "Ozaki_bf16x3_PreSplitW": {
+            "latency_ms": 0.2513,
+            "mean_ms": 0.2511,
+            "std_ms": 0.0037,
+            "effective_tflops": 8.545,
+            "max_abs_err": 2.257433806152065e-05,
+            "mean_abs_err": 3.9217378225242484e-06,
+            "rel_l2_err": 4.908299776206792e-06,
+            "satisfies_atol_1e4": true,
+            "hardware_bf16_tc_tflops": 25.636
+          },
+          "INT8_SymWeight": {
+            "latency_ms": 0.19347,
+            "mean_ms": 0.19203,
+            "std_ms": 0.01311,
+            "effective_tflops": 11.1,
+            "max_abs_err": 0.0611911908840258,
+            "mean_abs_err": 0.009772691788696629,
+            "rel_l2_err": 0.012229464452795142,
+            "satisfies_atol_1e4": false
+          }
+        },
+        "ozaki_vs_bf16_max_err_reduction_x": 999.7,
+        "ozaki_presplit_speedup_vs_fp32": 0.768,
+        "dispatch_strategies": {
+          "Direct_TN": {
+            "latency_ms": 0.06447,
+            "tflops": 33.31
+          },
+          "ContigCopy_NN": {
+            "latency_ms": 0.2579,
+            "tflops": 8.327
+          },
+          "SplitK4_Batched": {
+            "latency_ms": 0.10299,
+            "tflops": 20.851
+          },
+          "Prepacked_NN": {
+            "latency_ms": 0.06929,
+            "tflops": 30.993
+          }
+        },
+        "optimal_dispatch_strategy": "Direct_TN",
+        "optimal_speedup_vs_runtime_copy": 4.0
+      },
+      {
+        "shape_name": "ChunkedPrefill_256_OutProj",
+        "category": "Chunked_Prefill",
+        "M": 256,
+        "N": 4096,
+        "K": 4096,
+        "flops_gflops": 8.5899,
+        "arithmetic_intensity_bf16_flops_per_byte": 227.56,
+        "precision_modes": {
+          "FP32_IEEE": {
+            "latency_ms": 0.5974,
+            "mean_ms": 0.5988,
+            "std_ms": 0.0051,
+            "effective_tflops": 14.379,
+            "max_abs_err": 2.7969797793403472e-06,
+            "mean_abs_err": 3.4140896863989723e-07,
+            "rel_l2_err": 4.388715780985425e-07,
+            "satisfies_atol_1e4": true
+          },
+          "BF16_TensorCore": {
+            "latency_ms": 0.22147,
+            "mean_ms": 0.22328,
+            "std_ms": 0.00611,
+            "effective_tflops": 38.786,
+            "max_abs_err": 0.017716410342023536,
+            "mean_abs_err": 0.002261649245911256,
+            "rel_l2_err": 0.0028787391861437145,
+            "satisfies_atol_1e4": false
+          },
+          "Ozaki_bf16x3_Dynamic": {
+            "latency_ms": 2.08775,
+            "mean_ms": 2.06472,
+            "std_ms": 0.05512,
+            "effective_tflops": 4.114,
+            "max_abs_err": 3.3554419350600995e-05,
+            "mean_abs_err": 4.941375196626835e-06,
+            "rel_l2_err": 6.2416790764791655e-06,
+            "satisfies_atol_1e4": true,
+            "hardware_bf16_tc_tflops": 12.343
+          },
+          "Ozaki_bf16x3_PreSplitW": {
+            "latency_ms": 0.72878,
+            "mean_ms": 0.73182,
+            "std_ms": 0.01605,
+            "effective_tflops": 11.787,
+            "max_abs_err": 3.3554419350600995e-05,
+            "mean_abs_err": 4.941375196626835e-06,
+            "rel_l2_err": 6.2416790764791655e-06,
+            "satisfies_atol_1e4": true,
+            "hardware_bf16_tc_tflops": 35.36
+          },
+          "INT8_SymWeight": {
+            "latency_ms": 0.20467,
+            "mean_ms": 0.20713,
+            "std_ms": 0.00891,
+            "effective_tflops": 41.97,
+            "max_abs_err": 0.06704249856073774,
+            "mean_abs_err": 0.009768124074723432,
+            "rel_l2_err": 0.012285380280784988,
+            "satisfies_atol_1e4": false
+          }
+        },
+        "ozaki_vs_bf16_max_err_reduction_x": 527.99,
+        "ozaki_presplit_speedup_vs_fp32": 0.82,
+        "dispatch_strategies": {
+          "Direct_TN": {
+            "latency_ms": 0.23065,
+            "tflops": 37.242
+          },
+          "ContigCopy_NN": {
+            "latency_ms": 0.63272,
+            "tflops": 13.576
+          },
+          "SplitK4_Batched": {
+            "latency_ms": 0.21382,
+            "tflops": 40.174
+          },
+          "Prepacked_NN": {
+            "latency_ms": 0.2268,
+            "tflops": 37.874
+          }
+        },
+        "optimal_dispatch_strategy": "SplitK4_Batched",
+        "optimal_speedup_vs_runtime_copy": 2.959
+      },
+      {
+        "shape_name": "Prefill_512_GateUp",
+        "category": "Prefill",
+        "M": 512,
+        "N": 14336,
+        "K": 4096,
+        "flops_gflops": 60.1295,
+        "arithmetic_intensity_bf16_flops_per_byte": 441.11,
+        "precision_modes": {
+          "FP32_IEEE": {
+            "latency_ms": 4.41387,
+            "mean_ms": 4.39805,
+            "std_ms": 0.09022,
+            "effective_tflops": 13.623,
+            "max_abs_err": 1.4975652581128429e-05,
+            "mean_abs_err": 8.044411736972782e-07,
+            "rel_l2_err": 1.1456712987916287e-06,
+            "satisfies_atol_1e4": true
+          },
+          "BF16_TensorCore": {
+            "latency_ms": 1.18794,
+            "mean_ms": 1.20744,
+            "std_ms": 0.1163,
+            "effective_tflops": 50.617,
+            "max_abs_err": 0.020594458916677105,
+            "mean_abs_err": 0.002266343261693024,
+            "rel_l2_err": 0.002878487737943567,
+            "satisfies_atol_1e4": false
+          },
+          "Ozaki_bf16x3_Dynamic": {
+            "latency_ms": 7.7901,
+            "mean_ms": 7.83622,
+            "std_ms": 0.17009,
+            "effective_tflops": 7.719,
+            "max_abs_err": 3.507051823881113e-05,
+            "mean_abs_err": 4.954736563829287e-06,
+            "rel_l2_err": 6.24708744068317e-06,
+            "satisfies_atol_1e4": true,
+            "hardware_bf16_tc_tflops": 23.156
+          },
+          "Ozaki_bf16x3_PreSplitW": {
+            "latency_ms": 3.76363,
+            "mean_ms": 3.80372,
+            "std_ms": 0.13586,
+            "effective_tflops": 15.976,
+            "max_abs_err": 3.507051823881113e-05,
+            "mean_abs_err": 4.954736563829287e-06,
+            "rel_l2_err": 6.24708744068317e-06,
+            "satisfies_atol_1e4": true,
+            "hardware_bf16_tc_tflops": 47.929
+          },
+          "INT8_SymWeight": {
+            "latency_ms": 0.85791,
+            "mean_ms": 0.85546,
+            "std_ms": 0.03224,
+            "effective_tflops": 70.088,
+            "max_abs_err": 0.06732795389923796,
+            "mean_abs_err": 0.009776849347360866,
+            "rel_l2_err": 0.012267604479573634,
+            "satisfies_atol_1e4": false
+          }
+        },
+        "ozaki_vs_bf16_max_err_reduction_x": 587.23,
+        "ozaki_presplit_speedup_vs_fp32": 1.173,
+        "dispatch_strategies": {
+          "Direct_TN": {
+            "latency_ms": 1.20872,
+            "tflops": 49.746
+          },
+          "ContigCopy_NN": {
+            "latency_ms": 2.74603,
+            "tflops": 21.897
+          },
+          "SplitK4_Batched": {
+            "latency_ms": 1.4303,
+            "tflops": 42.04
+          },
+          "Prepacked_NN": {
+            "latency_ms": 1.22357,
+            "tflops": 49.143
+          }
+        },
+        "optimal_dispatch_strategy": "Direct_TN",
+        "optimal_speedup_vs_runtime_copy": 2.272
+      },
+      {
+        "shape_name": "Prefill_1024_QKV",
+        "category": "Prefill",
+        "M": 1024,
+        "N": 6144,
+        "K": 4096,
+        "flops_gflops": 51.5396,
+        "arithmetic_intensity_bf16_flops_per_byte": 722.82,
+        "precision_modes": {
+          "FP32_IEEE": {
+            "latency_ms": 3.87927,
+            "mean_ms": 3.86688,
+            "std_ms": 0.07899,
+            "effective_tflops": 13.286,
+            "max_abs_err": 4.59732074142849e-06,
+            "mean_abs_err": 4.403586796820053e-07,
+            "rel_l2_err": 5.744544652054617e-07,
+            "satisfies_atol_1e4": true
+          },
+          "BF16_TensorCore": {
+            "latency_ms": 1.12911,
+            "mean_ms": 1.16665,
+            "std_ms": 0.09343,
+            "effective_tflops": 45.646,
+            "max_abs_err": 0.021527054602810125,
+            "mean_abs_err": 0.002265873762646366,
+            "rel_l2_err": 0.002879546697888205,
+            "satisfies_atol_1e4": false
+          },
+          "Ozaki_bf16x3_Dynamic": {
+            "latency_ms": 5.77253,
+            "mean_ms": 5.75943,
+            "std_ms": 0.23242,
+            "effective_tflops": 8.928,
+            "max_abs_err": 3.636523929895219e-05,
+            "mean_abs_err": 4.956521596489719e-06,
+            "rel_l2_err": 6.251979469553425e-06,
+            "satisfies_atol_1e4": true,
+            "hardware_bf16_tc_tflops": 26.785
+          },
+          "Ozaki_bf16x3_PreSplitW": {
+            "latency_ms": 4.05679,
+            "mean_ms": 4.03913,
+            "std_ms": 0.1314,
+            "effective_tflops": 12.705,
+            "max_abs_err": 3.636523929895219e-05,
+            "mean_abs_err": 4.956521596489719e-06,
+            "rel_l2_err": 6.251979469553425e-06,
+            "satisfies_atol_1e4": true,
+            "hardware_bf16_tc_tflops": 38.114
+          },
+          "INT8_SymWeight": {
+            "latency_ms": 0.91789,
+            "mean_ms": 0.9261,
+            "std_ms": 0.04679,
+            "effective_tflops": 56.15,
+            "max_abs_err": 0.0662581999373967,
+            "mean_abs_err": 0.009749643353910238,
+            "rel_l2_err": 0.012240959584150696,
+            "satisfies_atol_1e4": false
+          }
+        },
+        "ozaki_vs_bf16_max_err_reduction_x": 591.97,
+        "ozaki_presplit_speedup_vs_fp32": 0.956,
+        "dispatch_strategies": {
+          "Direct_TN": {
+            "latency_ms": 1.20731,
+            "tflops": 42.69
+          },
+          "ContigCopy_NN": {
+            "latency_ms": 1.77162,
+            "tflops": 29.092
+          },
+          "SplitK4_Batched": {
+            "latency_ms": 1.22055,
+            "tflops": 42.227
+          },
+          "Prepacked_NN": {
+            "latency_ms": 1.05091,
+            "tflops": 49.043
+          }
+        },
+        "optimal_dispatch_strategy": "Prepacked_NN",
+        "optimal_speedup_vs_runtime_copy": 1.686
+      },
+      {
+        "shape_name": "Prefill_2048_DownProj",
+        "category": "Prefill",
+        "M": 2048,
+        "N": 4096,
+        "K": 8192,
+        "flops_gflops": 137.439,
+        "arithmetic_intensity_bf16_flops_per_byte": 1170.29,
+        "precision_modes": {
+          "FP32_IEEE": {
+            "latency_ms": 14.31094,
+            "mean_ms": 14.3,
+            "std_ms": 0.40438,
+            "effective_tflops": 9.604,
+            "max_abs_err": 2.1323245900983778e-05,
+            "mean_abs_err": 1.1366182051035838e-06,
+            "rel_l2_err": 1.6200397982853392e-06,
+            "satisfies_atol_1e4": true
+          },
+          "BF16_TensorCore": {
+            "latency_ms": 2.79283,
+            "mean_ms": 2.81479,
+            "std_ms": 0.06267,
+            "effective_tflops": 49.211,
+            "max_abs_err": 0.020234071563131728,
+            "mean_abs_err": 0.002262614284918544,
+            "rel_l2_err": 0.0028752431356308425,
+            "satisfies_atol_1e4": false
+          },
+          "Ozaki_bf16x3_Dynamic": {
+            "latency_ms": 12.20253,
+            "mean_ms": 12.24057,
+            "std_ms": 0.42864,
+            "effective_tflops": 11.263,
+            "max_abs_err": 5.9002766263915873e-05,
+            "mean_abs_err": 7.976163929837345e-06,
+            "rel_l2_err": 1.012740390575259e-05,
+            "satisfies_atol_1e4": true,
+            "hardware_bf16_tc_tflops": 33.789
+          },
+          "Ozaki_bf16x3_PreSplitW": {
+            "latency_ms": 10.31787,
+            "mean_ms": 10.09695,
+            "std_ms": 0.51365,
+            "effective_tflops": 13.32,
+            "max_abs_err": 5.9002766263915873e-05,
+            "mean_abs_err": 7.976163929837345e-06,
+            "rel_l2_err": 1.012740390575259e-05,
+            "satisfies_atol_1e4": true,
+            "hardware_bf16_tc_tflops": 39.961
+          },
+          "INT8_SymWeight": {
+            "latency_ms": 3.10805,
+            "mean_ms": 3.08215,
+            "std_ms": 0.19776,
+            "effective_tflops": 44.22,
+            "max_abs_err": 0.07442421293165413,
+            "mean_abs_err": 0.010194085529176618,
+            "rel_l2_err": 0.012798140967300888,
+            "satisfies_atol_1e4": false
+          }
+        },
+        "ozaki_vs_bf16_max_err_reduction_x": 342.93,
+        "ozaki_presplit_speedup_vs_fp32": 1.387,
+        "dispatch_strategies": {
+          "Direct_TN": {
+            "latency_ms": 2.98982,
+            "tflops": 45.969
+          },
+          "ContigCopy_NN": {
+            "latency_ms": 3.77775,
+            "tflops": 36.381
+          },
+          "SplitK4_Batched": {
+            "latency_ms": 3.32273,
+            "tflops": 41.363
+          },
+          "Prepacked_NN": {
+            "latency_ms": 2.89478,
+            "tflops": 47.478
+          }
+        },
+        "optimal_dispatch_strategy": "Prepacked_NN",
+        "optimal_speedup_vs_runtime_copy": 1.305
+      }
+    ]
+  }
+}
