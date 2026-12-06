@@ -179,7 +179,7 @@ def simulate_moe_routing_and_cuda_bench(
         group_offsets = (torch.arange(G, device=device) * (E // G)).unsqueeze(0)
         global_moge_idx = (selected_in_group + group_offsets).reshape(-1)
         expert_counts = torch.bincount(global_moge_idx, minlength=E).to(torch.float64)
-        # Each group g owns ep_degree // G NPUs, each hosting experts_per_device experts (snake-striped)
+        # Each group g owns ep_degree // G devices, each hosting experts_per_device experts (snake-striped)
         devices_per_group = ep_degree // G
         group_expert_mat = expert_counts.view(G, experts_per_device, devices_per_group)
         # Snake-reverse odd rows so rank decay cancels within each group's devices
@@ -283,9 +283,9 @@ def evaluate_moe_hardware_point(
         step_e2e_us = total_compute_us + alltoallv_us
 
     # Useful mathematical FLOPs per device (mean_load routed experts + shared/attn, NOT straggler waste!)
-    useful_flops_per_npu = (mean_load * flops_per_expert_token) + shared_and_attn_flops
+    useful_flops_per_device = (mean_load * flops_per_expert_token) + shared_and_attn_flops
     peak_flops_in_window = spec.device_peak_bf16_tflops * 1e6 * step_e2e_us
-    achieved_mfu = float(useful_flops_per_npu / peak_flops_in_window)
+    achieved_mfu = float(useful_flops_per_device / peak_flops_in_window)
 
     return MoESimulationRecord(
         ep_degree=ep_degree,
